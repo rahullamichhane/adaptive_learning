@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Logged Out - Adaptive Learning{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="success" class="text-success" viewBox="0 0 16 16">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.55a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                        </svg>
+                    </div>
+                    <h2 class="mb-3">You've Been Logged Out</h2>
+                    <p class="text-muted mb-4">Thank you for using Adaptive Learning Platform. You have been successfully logged out.</p>
+                    
+                    <div class="d-grid gap-3">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">Login Again</a>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{% url 'accounts:student_login' %}" class="btn btn-outline-primary w-100">Student Login</a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'accounts:teacher_login' %}" class="btn btn-outline-success w-100">Teacher Login</a>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{% url 'accounts:supervisor_login' %}" class="btn btn-outline-dark w-100">Supervisor Login</a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'accounts:home' %}" class="btn btn-outline-secondary w-100">Go to Home</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 20px;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+    border: none;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2d5a87 0%, #1e3a5f 100%);
+}
+</style>
+
+{% endblock %}

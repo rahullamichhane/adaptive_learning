@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Student Details: {{ student.username }}</h2>
+        <div>
+            <a href="{% url 'teacher:edit_student' student.id %}" class="btn btn-warning">Edit Student</a>
+            <a href="{% url 'teacher:students' %}" class="btn btn-outline-secondary">← Back to Students</a>
+        </div>
+    </div>
+    
+    <!-- Student Info Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">Student</div>
+                    <h5>{{ student.username }}</h5>
+                    <p class="mb-0">{{ student.first_name|default:"" }} {{ student.last_name|default:"" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📧</div>
+                    <h5>Email</h5>
+                    <p class="mb-0">{{ student.email|default:"Not provided" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">🏫</div>
+                    <h5>Class Level</h5>
+                    <p class="mb-0">Class {{ student.student_profile.class_level|default:"Not assigned" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📅</div>
+                    <h5>Joined</h5>
+                    <p class="mb-0">{{ student.date_joined|date:"M d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Performance Overview</h5>
+                </div>
+                <div class="card-body">
+                    {% if performances %}
+                    <div class="row">
+                        {% with latest_perf=performances.0 %}
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Avg Quiz Score</h6>
+                                <h3 class="{% if latest_perf.average_quiz_score >= 60 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ latest_perf.average_quiz_score|floatformat:1 }}%
+                                </h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Games Played</h6>
+                                <h3>{{ latest_perf.games_played }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Learning Time</h6>
+                                <h3>{{ latest_perf.total_learning_time }} min</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Questions Answered</h6>
+                                <h3>{{ latest_perf.questions_answered }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Correct Answers</h6>
+                                <h3>{{ latest_perf.correct_answers }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="text-center">
+                                <h6 class="text-muted">Engagement</h6>
+                                <h3>{{ latest_perf.engagement_score|floatformat:1 }}</h3>
+                            </div>
+                        </div>
+                        {% endwith %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No performance data available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Weak Areas Alert -->
+    {% if performances and performances.0.weak_area_predictions %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Weak Areas Identified</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for area in performances.0.weak_area_predictions %}
+                        <span class="badge bg-danger fs-6">{{ area }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Tabs for History -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="historyTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button">📝 Activity Logs</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="quiz-tab" data-bs-toggle="tab" data-bs-target="#quiz" type="button">Quiz Attempts</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="game-tab" data-bs-toggle="tab" data-bs-target="#game" type="button">🎮 Game Sessions</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="performance-tab" data-bs-toggle="tab" data-bs-target="#performance" type="button">Performance History</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="historyTabsContent">
+                        <!-- Activity Logs Tab -->
+                        <div class="tab-pane fade show active" id="activity" role="tabpanel">
+                            <h5>Recent Activities</h5>
+                            {% if activity_logs %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date & Time</th>
+                                            <th>Activity Type</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for log in activity_logs %}
+                                        <tr>
+                                            <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if log.activity_type == 'login' %}success{% elif log.activity_type == 'logout' %}secondary{% elif 'quiz' in log.activity_type %}primary{% elif 'game' in log.activity_type %}info{% else %}warning{% endif %}">
+                                                    {{ log.get_activity_type_display }}
+                                                </span>
+                                            </td>
+                                            <td>{{ log.description|default:"-" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No activity logs found.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Quiz Attempts Tab -->
+                        <div class="tab-pane fade" id="quiz" role="tabpanel">
+                            <h5>Quiz Attempts History</h5>
+                            {% if quiz_attempts %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Quiz Title</th>
+                                            <th>Subject</th>
+                                            <th>Score</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for attempt in quiz_attempts %}
+                                        <tr>
+                                            <td>{{ attempt.quiz.title }}</td>
+                                            <td>{{ attempt.quiz.subject|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if attempt.percentage >= 60 %}success{% else %}danger{% endif %}">
+                                                    {{ attempt.percentage|floatformat:1 }}%
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if attempt.is_passed %}
+                                                <span class="badge bg-success">Passed</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Failed</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ attempt.started_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No quiz attempts found.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Game Sessions Tab -->
+                        <div class="tab-pane fade" id="game" role="tabpanel">
+                            <h5>Game Sessions History</h5>
+                            {% if game_sessions %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Game Title</th>
+                                            <th>Game Type</th>
+                                            <th>Score</th>
+                                            <th>Level</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in game_sessions %}
+                                        <tr>
+                                            <td>{{ session.game.title }}</td>
+                                            <td>{{ session.game.game_type|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if session.percentage >= 60 %}success{% else %}warning{% endif %}">
+                                                    {{ session.percentage|floatformat:1 }}%
+                                                </span>
+                                            </td>
+                                            <td>{{ session.level|default:"1" }}</td>
+                                            <td>{{ session.created_at|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No game sessions found.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Performance History Tab -->
+                        <div class="tab-pane fade" id="performance" role="tabpanel">
+                            <h5>Performance Over Time</h5>
+                            {% if performances %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Avg Quiz Score</th>
+                                            <th>Games Played</th>
+                                            <th>Learning Time</th>
+                                            <th>Questions</th>
+                                            <th>Engagement</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for perf in performances %}
+                                        <tr>
+                                            <td>{{ perf.date|date:"M d, Y" }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if perf.average_quiz_score >= 60 %}success{% else %}danger{% endif %}">
+                                                    {{ perf.average_quiz_score|floatformat:1 }}%
+                                                </span>
+                                            </td>
+                                            <td>{{ perf.games_played }}</td>
+                                            <td>{{ perf.total_learning_time }} min</td>
+                                            <td>{{ perf.questions_answered }} ({{ perf.correct_answers }} correct)</td>
+                                            <td>{{ perf.engagement_score|floatformat:1 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">No performance history available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}block %}%}%}

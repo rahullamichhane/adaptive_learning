@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">Student Reports</h2>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>Class</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student.username }}</td>
+                                <td>{{ student.email }}</td>
+                                <td>{{ student.student_profile.class_level }}</td>
+                                <td>
+                                    <a href="{% url 'teacher:student_detail' student.id %}" class="btn btn-sm btn-primary">View Report</a>
+                                    <a href="{% url 'teacher:weak_area_detail' student.id %}" class="btn btn-sm btn-warning">Weak Areas</a>
+                                    <a href="{% url 'teacher:adaptive_content_detail' student.id %}" class="btn btn-sm btn-info">Adaptive Content</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center">No students found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

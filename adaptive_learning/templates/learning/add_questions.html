@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Add Questions - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Add Question Form -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Add New Question</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Question Text *</label>
+                            <textarea name="text" class="form-control" rows="2" placeholder="Enter your question" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">A</label>
+                            <input type="text" name="option_a" class="form-control" placeholder="Option A" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">B</label>
+                            <input type="text" name="option_b" class="form-control" placeholder="Option B" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">C</label>
+                            <input type="text" name="option_c" class="form-control" placeholder="Option C (optional)">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">D</label>
+                            <input type="text" name="option_d" class="form-control" placeholder="Option D (optional)">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Correct Answer *</label>
+                            <input type="text" name="correct_answer" class="form-control" placeholder="Enter the correct answer" required>
+                            <small class="text-muted">Must match one of the options exactly</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Explanation</label>
+                            <textarea name="explanation" class="form-control" rows="2" placeholder="Explain the answer (optional)"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Points</label>
+                            <input type="number" name="points" class="form-control" value="1" min="1" max="10">
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="add_another" class="btn btn-success">Add & Continue</button>
+                            <button type="submit" name="finish" class="btn btn-primary">Add & Finish</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Existing Questions -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Existing Questions ({{ existing_questions.count }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="quiz-info mb-3 p-3 bg-light rounded">
+                        <h6>{{ quiz.title }}</h6>
+                        <p class="mb-1"><strong>Subject:</strong> {% if quiz.subject_obj %}{{ quiz.subject_obj.name }}{% else %}{{ quiz.subject }}{% endif %} | <strong>Class:</strong> {{ quiz.class_level }}</p>
+                    </div>
+                    
+                    {% for question in existing_questions %}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-secondary mb-2">Q{{ forloop.counter }}</span>
+                                <p class="mb-1"><strong>{{ question.text }}</strong></p>
+                                <div class="small text-muted">
+                                    Options: {{ question.options|join:", " }}
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge bg-success">Correct: {{ question.correct_answer }}</span>
+                                    <span class="badge bg-warning">{{ question.points }} point(s)</span>
+                                </div>
+                            </div>
+                            <div class="btn-group-vertical">
+                                <a href="{% url 'teacher:edit_question' question.id %}" class="btn btn-sm btn-primary">Edit</a>
+                                <a href="{% url 'teacher:delete_question' question.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this question?')">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No questions added yet. Add your first question!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

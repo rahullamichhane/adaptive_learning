@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Manage Subjects{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manage Subjects</h2>
+        <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Add New Subject</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'curriculum:add_subject' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Subject Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g., Mathematics" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Icon (Emoji)</label>
+                            <input type="text" name="icon" class="form-control" value="📚" placeholder="Emoji icon">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color</label>
+                            <input type="color" name="color" class="form-control" value="#007bff">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add Subject</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Subjects List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Icon</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subject in subjects %}
+                                <tr>
+                                    <td><span style="font-size: 1.5rem;">{{ subject.icon }}</span></td>
+                                    <td><strong>{{ subject.name }}</strong></td>
+                                    <td>{{ subject.description|default:""|truncatechars:50 }}</td>
+                                    <td>
+                                        <a href="{% url 'curriculum:manage_chapters' %}?subject={{ subject.id }}" class="btn btn-sm btn-info">Chapters</a>
+                                        <a href="{% url 'curriculum:delete_subject' subject.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this subject?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        <p class="text-muted mb-0">No subjects yet. Add one to get started!</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Grammar Games{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Grammar Game</h2>
+  <p class="text-muted">{{ total_questions }} questions</p>
+
+  <form id="grammarForm">
+    {% for q in questions %}
+    <div class="card mb-4" id="q{{ forloop.counter }}">
+      <div class="card-body">
+        <h5>Question {{ forloop.counter }}: {{ q.question }}</h5>
+        {% for option in q.options %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q{{ forloop.parentloop.counter }}" value="{{ option }}" id="q{{ forloop.parentloop.counter }}o{{ forloop.counter }}" {% if submitted %}disabled{% endif %}>
+          <label class="form-check-label" for="q{{ forloop.parentloop.counter }}o{{ forloop.counter }}">{{ option }}</label>
+        </div>
+        {% endfor %}
+        <div class="feedback mt-2" data-correct="{{ q.correct }}" data-explanation="{{ q.explanation }}"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </form>
+
+  <div class="text-center">
+    {% if not submitted %}
+    <button id="submitAnswers" class="btn btn-primary btn-lg">Submit</button>
+    {% else %}
+    <div class="alert alert-info">
+      <h4>Your Score: {{ score }}/{{ total }}</h4>
+      <p>This score has been sent to your teacher.</p>
+    </div>
+    <a href="{% url 'dashboard:redirect' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+    {% endif %}
+    <div id="score" class="mt-3 fs-4"></div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.getElementById('submitAnswers')?.addEventListener('click', function() {
+  const feedbacks = document.querySelectorAll('.feedback');
+  let correct = 0;
+  let answers = [];
+  
+  feedbacks.forEach(function(fb, i) {
+    const radios = document.querySelectorAll('input[name="q' + (i+1) + '"]');
+    let selected = null;
+    radios.forEach(function(r) { if (r.checked) selected = r.value; });
+    const correctAnswer = fb.dataset.correct;
+    
+    answers.push({
+      question_id: i + 1,
+      user_answer: selected,
+      correct_answer: correctAnswer,
+      is_correct: selected === correctAnswer
+    });
+    
+    if (selected === correctAnswer) {
+      fb.innerHTML = '<span class="text-success">✓ Correct! ' + fb.dataset.explanation + '</span>';
+      correct++;
+    } else if (selected) {
+      fb.innerHTML = '<span class="text-danger">✗ Correct answer: ' + correctAnswer + '. ' + fb.dataset.explanation + '</span>';
+    } else {
+      fb.innerHTML = '<span class="text-warning">No answer selected.</span>';
+    }
+    
+    // Disable all radio buttons after submission
+    radios.forEach(function(r) { r.disabled = true; });
+  });
+  
+  const total = feedbacks.length;
+  const percentage = (correct / total) * 100;
+  document.getElementById('score').textContent = 'Score: ' + correct + ' / ' + total + ' (' + percentage.toFixed(1) + '%)';
+  
+  // Submit score to server
+  fetch('{% url "games:submit_game_score" %}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: JSON.stringify({
+      game_type: 'grammar',
+      score: correct,
+      total: total,
+      percentage: percentage,
+      answers: answers
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      // Replace button with score display
+      const button = document.getElementById('submitAnswers');
+      button.style.display = 'none';
+      
+      const scoreDiv = document.getElementById('score');
+      scoreDiv.innerHTML = '<div class="alert alert-success mt-3"><h4>Your Score: ' + correct + '/' + total + '</h4><p>This score has been sent to your teacher.</p></div>';
+      
+      // Add back to dashboard button
+      const dashboardLink = document.createElement('a');
+      dashboardLink.href = '{% url "dashboard:redirect" %}';
+      dashboardLink.className = 'btn btn-outline-primary mt-2';
+      dashboardLink.textContent = 'Back to Dashboard';
+      scoreDiv.appendChild(dashboardLink);
+    }
+  })
+  .catch(error => console.error('Error:', error));
+});
+</script>
+{% endblock %}
+{% endblock %}

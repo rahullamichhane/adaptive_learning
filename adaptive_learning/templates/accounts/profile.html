@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+        --purple-primary: #8b5cf6;
+        --purple-light: #a78bfa;
+        --purple-dark: #7c3aed;
+        --gold-primary: #f4c430;
+        --gold-light: #ffd700;
+        --gold-dark: #d4a40a;
+        --yellow-warm: #ffc107;
+        --cream-light: #fef3c7;
+        --cream-dark: #fde68a;
+        --blue-header: #3b82f6;
+        --blue-light: #60a5fa;
+        --blue-dark: #1d4ed8;
+    }
+    
+    * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    
+    .profile-container {
+        background: linear-gradient(135deg, #0f0f1a 0%, #1a1625 50%, #0f1729 100%);
+        min-height: 100vh;
+        padding: 50px 0 0;
+    }
+    
+    
+    
+    .avatar-section {
+        display: flex;
+        justify-content: center;
+        margin-top: 40px;
+        position: relative;
+        z-index: 10;
+    }
+    
+    .avatar-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 50%, var(--gold-dark) 100%);
+        border: 6px solid #1a1625;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4.5rem;
+        color: #1a1625;
+        font-weight: 700;
+        font-family: 'Playfair Display', serif;
+        box-shadow: 0 20px 60px rgba(244, 196, 48, 0.4);
+    }
+    
+    .profile-main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 40px;
+    }
+    
+    .profile-name-section {
+        text-align: center;
+        padding: 20px 0;
+    }
+    
+    .profile-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #ffffff 0%, var(--cream-light) 50%, var(--gold-light) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+        letter-spacing: -0.5px;
+    }
+    
+    .profile-role {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple-primary) 100%);
+        color: white;
+        padding: 8px 24px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 100%);
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        border-radius: 24px;
+        padding: 30px;
+        margin: 30px 0;
+    }
+    
+    .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 60px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.6);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-top: 5px;
+    }
+    
+    .info-section {
+        margin-top: 30px;
+    }
+    
+    .section-header {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        color: var(--gold-primary);
+        font-weight: 600;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(244, 196, 48, 0.2);
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+    }
+    
+    .info-box {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.08) 0%, rgba(254, 243, 199, 0.02) 100%);
+        border: 1px solid rgba(254, 243, 199, 0.15);
+        border-radius: 20px;
+        padding: 25px;
+        transition: all 0.3s ease;
+    }
+    
+    .info-box:hover {
+        border-color: var(--gold-primary);
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(244, 196, 48, 0.15);
+    }
+    
+    .info-box-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    
+    .info-box-value {
+        font-size: 1.1rem;
+        color: #fef3c7;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+    
+    .info-box-value.empty {
+        color: rgba(255,255,255,0.3);
+        font-style: italic;
+    }
+    
+    .tag-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .tag {
+        background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple-primary) 100%);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .tag.grade {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+        color: #1a1625;
+    }
+    
+    .work-progress-card {
+        background: linear-gradient(135deg, rgba(30, 64, 175, 0.2) 0%, rgba(30, 64, 175, 0.05) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 20px;
+        padding: 30px;
+        margin-top: 30px;
+    }
+    
+    .work-progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .work-progress-title {
+        font-size: 1.1rem;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .work-progress-percent {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .progress-bar-bg {
+        height: 14px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--blue-dark) 0%, var(--blue-header) 50%, var(--blue-light) 100%);
+        border-radius: 50px;
+        transition: width 0.5s ease;
+    }
+    
+    .work-time-details {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.5);
+    }
+    
+    .total-hours {
+        color: var(--gold-primary);
+        font-weight: 600;
+    }
+    
+    .join-date-card {
+        background: linear-gradient(135deg, rgba(244, 196, 48, 0.15) 0%, rgba(244, 196, 48, 0.05) 100%);
+        border: 1px solid rgba(244, 196, 48, 0.3);
+        border-radius: 20px;
+        padding: 25px;
+        margin-top: 25px;
+        text-align: center;
+    }
+    
+    .join-date-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 10px;
+    }
+    
+    .join-date-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        color: var(--gold-primary);
+        font-weight: 600;
+    }
+    
+    .logout-btn {
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin: 40px auto 0;
+        padding: 16px 30px;
+        background: linear-gradient(135deg, rgba(244, 196, 48, 0.2) 0%, rgba(244, 196, 48, 0.1) 100%);
+        border: 1px solid var(--gold-primary);
+        color: var(--gold-primary);
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-align: center;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .logout-btn:hover {
+        background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
+        color: #1a1625;
+        transform: translateY(-2px);
+        box-shadow: 0 15px 40px rgba(244, 196, 48, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-row {
+            gap: 30px;
+        }
+        
+        .profile-name {
+            font-size: 2rem;
+        }
+        
+        .header-content {
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="avatar-section">
+        <div class="avatar-circle">
+            {{ user.first_name|slice:1 }}{{ user.last_name|slice:1 }}
+        </div>
+    </div>
+    
+    <div class="profile-main">
+        <div class="profile-name-section">
+            <h1 class="profile-name">{{ user.get_full_name }}</h1>
+            <span class="profile-role">{{ user.role|title }}</span>
+        </div>
+        
+        <div class="stats-card">
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span class="stat-number">{{ total_quizzes }}</span>
+                    <span class="stat-label">Quizzes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ total_games }}</span>
+                    <span class="stat-label">Games</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ total_students }}</span>
+                    <span class="stat-label">Students</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ teacher_profile.subjects.count|default:0 }}</span>
+                    <span class="stat-label">Subjects</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="work-progress-card">
+            <div class="work-progress-header">
+                <div class="work-progress-title">Weekly Workload</div>
+                <div class="work-progress-percent">{{ workload_percent }}%</div>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: {{ workload_percent }}%;"></div>
+            </div>
+            <div class="work-time-details">
+                <span><span class="total-hours">{{ teacher_profile.workload_hours|default:0 }}</span> / {{ teacher_profile.max_workload_hours }} hours</span>
+                <span>Maximum: {{ teacher_profile.max_workload_hours }} hours/week</span>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="section-header">Teaching Information</div>
+            <div class="info-grid">
+                <div class="info-box">
+                    <div class="info-box-label">Qualification</div>
+                    <div class="info-box-value {% if not teacher_profile.qualification %}empty{% endif %}">
+                        {{ teacher_profile.qualification|default:"Not specified" }}
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-label">Email Address</div>
+                    <div class="info-box-value">{{ user.email|default:"Not specified" }}</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-label">Username</div>
+                    <div class="info-box-value">{{ user.username }}</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-box-label">Grades Assigned</div>
+                    <div class="tag-container">
+                        {% for grade in teacher_profile.grades.all %}
+                            <span class="tag grade">{{ grade.name }}</span>
+                        {% empty %}
+                            <span class="info-box-value empty">No grades assigned</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="section-header">Subjects Taught</div>
+            <div class="tag-container">
+                {% for subject in teacher_profile.subjects.all %}
+                    <span class="tag">{{ subject.name }}</span>
+                {% empty %}
+                    <span class="info-box-value empty">No subjects assigned</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="join-date-card">
+            <div class="join-date-label">Member Since</div>
+            <div class="join-date-value">{{ teacher_profile.created_at|date:"F d, Y" }}</div>
+        </div>
+        
+        <a href="{% url 'accounts:logout' %}" class="logout-btn">Sign Out</a>
+    </div>
+</div>
+{% endblock %}

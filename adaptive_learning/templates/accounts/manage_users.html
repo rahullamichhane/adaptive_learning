@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+
+<style>
+.filter-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.user-table-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.bg-gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.bg-gradient-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.filter-section {
+    display: none;
+}
+.filter-section.active {
+    display: block;
+}
+</style>
+
+<div class="container mt-4">
+  <h2 class="mb-4">Manage Users</h2>
+  
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card filter-card text-white bg-gradient-primary">
+        <div class="card-body">
+          <h5>Total Users</h5>
+          <h2>{{ total_users }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card filter-card text-white bg-gradient-success">
+        <div class="card-body">
+          <h5>Teachers</h5>
+          <h2>{{ teachers }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card filter-card text-white bg-gradient-info">
+        <div class="card-body">
+          <h5>Students</h5>
+          <h2>{{ students }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card filter-card text-white bg-gradient-warning">
+        <div class="card-body">
+          <h5>Supervisors</h5>
+          <h2>{{ supervisors }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="card filter-card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Filter & Search Users</h5>
+    </div>
+    <div class="card-body">
+      <form method="get" class="row g-3">
+        <!-- Search -->
+        <div class="col-md-12">
+          <label class="form-label">Search</label>
+          <input type="text" name="search" class="form-control" placeholder="Search by username, name, or email..." value="{{ search_query }}">
+        </div>
+        
+        <!-- Role Filter -->
+        <div class="col-md-4">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-select" id="roleSelect">
+            <option value="">All Roles</option>
+            <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Student</option>
+            <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>Teacher</option>
+            <option value="supervisor" {% if role_filter == 'supervisor' %}selected{% endif %}>Supervisor</option>
+          </select>
+        </div>
+        
+        <!-- Student Class Filter -->
+        <div class="col-md-4 filter-section {% if role_filter == 'student' %}active{% endif %}" id="studentFilter">
+          <label class="form-label">Student Class</label>
+          <select name="class_level" class="form-select">
+            <option value="">All Classes</option>
+            {% for cls in class_choices %}
+            <option value="{{ cls }}" {% if class_filter == cls %}selected{% endif %}>{{ cls }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <!-- Teacher Subject Filter -->
+        <div class="col-md-4 filter-section {% if role_filter == 'teacher' %}active{% endif %}" id="teacherFilter">
+          <label class="form-label">Teacher Subject</label>
+          <select name="subject" class="form-select">
+            <option value="">All Subjects</option>
+            {% for subject in teacher_subjects %}
+            <option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %}>{{ subject }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="col-md-12">
+          <button type="submit" class="btn btn-primary">Search</button>
+          {% if role_filter or class_filter or subject_filter or search_query %}
+          <a href="{% url 'accounts:manage_users' %}" class="btn btn-outline-secondary">Clear Filters</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card user-table-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Users List</h5>
+      <span class="badge bg-primary">{{ users|length }} Users</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Username</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Class/Subject</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.get_full_name|default:u.username }}</td>
+              <td>
+                {% if u.role == 'student' %}
+                <span class="badge bg-info">Student</span>
+                {% elif u.role == 'teacher' %}
+                <span class="badge bg-success">Teacher</span>
+                {% elif u.role == 'supervisor' %}
+                <span class="badge bg-warning text-dark">Supervisor</span>
+                {% else %}
+                <span class="badge bg-secondary">{{ u.role }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.role == 'student' and u.student_profile %}
+                  <span class="badge bg-warning text-dark">{{ u.student_profile.class_level }}</span>
+                {% elif u.role == 'teacher' and u.teacher_profile %}
+                  <span class="badge bg-info">{{ u.teacher_profile.subject_specialization }}</span>
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td>{{ u.email|default:"-" }}</td>
+              <td>
+                {% if u.is_active %}
+                <span class="badge bg-success">Active</span>
+                {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <form method="post" class="d-inline">{% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                    {% if u.is_active %}
+                    <button name="action" value="toggle_active" class="btn btn-sm btn-outline-warning" title="Deactivate">Deactivate</button>
+                    {% else %}
+                    <button name="action" value="toggle_active" class="btn btn-sm btn-outline-success" title="Activate">Activate</button>
+                    {% endif %}
+                  </form>
+                  <a href="{% url 'accounts:edit_user' u.id %}" class="btn btn-sm btn-outline-primary" title="Edit">Edit</a>
+                  <form method="post" class="d-inline">{% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                    <button name="action" value="delete" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete this user?')">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center py-4">No users found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('roleSelect').addEventListener('change', function() {
+    var role = this.value;
+    var studentFilter = document.getElementById('studentFilter');
+    var teacherFilter = document.getElementById('teacherFilter');
+    
+    studentFilter.classList.remove('active');
+    teacherFilter.classList.remove('active');
+    
+    if (role === 'student') {
+        studentFilter.classList.add('active');
+    } else if (role === 'teacher') {
+        teacherFilter.classList.add('active');
+    }
+});
+</script>
+{% endblock %}

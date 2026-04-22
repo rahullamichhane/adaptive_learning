@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Take Attendance{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Take Attendance</h2>
+            <div>
+                <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+                <a href="{% url 'teacher:view_attendance' %}" class="btn btn-info">View History</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Select Class</label>
+                    <select name="class" class="form-select" onchange="this.form.submit()">
+                        <option value="">Select a class</option>
+                        {% for class in classes %}
+                        <option value="{{ class }}" {% if selected_class == class %}selected{% endif %}>Grade {{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Load Students</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if selected_class and students %}
+    <form method="post" class="card">
+        {% csrf_token %}
+        <input type="hidden" name="class_level" value="{{ selected_class }}">
+        <input type="hidden" name="date" value="{{ selected_date }}">
+        
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Attendance - Grade {{ selected_class }} - {{ selected_date }}</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student_data in students %}
+                        <tr>
+                            <td>
+                                <input type="hidden" name="student_ids" value="{{ student_data.user.id }}">
+                                <strong>{{ student_data.user.get_full_name|default:student_data.user.username }}</strong>
+                                <br><small class="text-muted">{{ student_data.user.email }}</small>
+                            </td>
+                            <td>
+                                <select name="status_{{ student_data.user.id }}" class="form-select form-select-sm">
+                                    <option value="present">Present</option>
+                                    <option value="absent">Absent</option>
+                                    <option value="late">Late</option>
+                                    <option value="excused">Excused</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="notes_{{ student_data.user.id }}" class="form-control form-control-sm" placeholder="Optional notes">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No students found in this class.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-success">Save Attendance</button>
+        </div>
+    </form>
+    {% elif selected_class %}
+    <div class="alert alert-info">No students found in Grade {{ selected_class }}.</div>
+    {% else %}
+    <div class="alert alert-info">Please select a class to take attendance.</div>
+    {% endif %}
+</div>
+{% endblock %}

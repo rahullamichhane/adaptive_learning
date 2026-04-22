@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Math Games{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Math Game — {{ operation|title }}</h2>
+  <p class="text-muted">Difficulty Level: {{ difficulty }}</p>
+
+  <div class="row">
+    {% for problem in problems %}
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Problem {{ forloop.counter }}</h5>
+          <p class="fs-4">{{ problem.problem }} = ?</p>
+          <input type="number" class="form-control answer-input" data-id="{{ problem.id }}" data-answer="{{ problem.answer }}" placeholder="Your answer" {% if submitted %}disabled{% endif %}>
+          <div class="feedback mt-2"></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-4">
+    {% if not submitted %}
+    <button id="submitAnswers" class="btn btn-primary btn-lg">Submit</button>
+    {% else %}
+    <div class="alert alert-info">
+      <h4>Your Score: {{ score }}/{{ total }}</h4>
+      <p>This score has been sent to your teacher.</p>
+    </div>
+    <a href="{% url 'dashboard:redirect' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+    {% endif %}
+  </div>
+  <div id="score" class="text-center mt-3 fs-4"></div>
+</div>
+
+{% block extra_js %}
+<script>
+document.getElementById('submitAnswers')?.addEventListener('click', function() {
+  const inputs = document.querySelectorAll('.answer-input');
+  let correct = 0;
+  let answers = [];
+  
+  inputs.forEach(function(input) {
+    const userAnswer = parseFloat(input.value);
+    const correctAnswer = parseFloat(input.dataset.answer);
+    const feedback = input.nextElementSibling;
+    
+    answers.push({
+      problem_id: input.dataset.id,
+      user_answer: userAnswer,
+      correct_answer: correctAnswer,
+      is_correct: Math.abs(userAnswer - correctAnswer) < 0.01
+    });
+    
+    if (Math.abs(userAnswer - correctAnswer) < 0.01) {
+      feedback.innerHTML = '<span class="text-success">✓ Correct!</span>';
+      correct++;
+    } else {
+      feedback.innerHTML = '<span class="text-danger">✗ Answer: ' + correctAnswer + '</span>';
+    }
+    
+    // Disable input after submission
+    input.disabled = true;
+  });
+  
+  const total = inputs.length;
+  const percentage = (correct / total) * 100;
+  document.getElementById('score').textContent = 'Score: ' + correct + ' / ' + total + ' (' + percentage.toFixed(1) + '%)';
+  
+  // Submit score to server
+  fetch('{% url "games:submit_game_score" %}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: JSON.stringify({
+      game_type: 'math',
+      operation: '{{ operation }}',
+      difficulty: '{{ difficulty }}',
+      score: correct,
+      total: total,
+      percentage: percentage,
+      answers: answers
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      // Replace button with score display
+      const button = document.getElementById('submitAnswers');
+      button.style.display = 'none';
+      
+      const scoreDiv = document.getElementById('score');
+      scoreDiv.innerHTML = '<div class="alert alert-success mt-3"><h4>Your Score: ' + correct + '/' + total + '</h4><p>This score has been sent to your teacher.</p></div>';
+      
+      // Add back to dashboard button
+      const dashboardLink = document.createElement('a');
+      dashboardLink.href = '{% url "dashboard:redirect" %}';
+      dashboardLink.className = 'btn btn-outline-primary mt-2';
+      dashboardLink.textContent = 'Back to Dashboard';
+      scoreDiv.appendChild(dashboardLink);
+    }
+  })
+  .catch(error => console.error('Error:', error));
+});
+</script>
+{% endblock %}
+{% endblock %}

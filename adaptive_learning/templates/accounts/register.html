@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% block title %}Register - Adaptive Learning{% endblock %}
+{% block content %}
+
+<!-- Animated Background -->
+<div class="register-bg">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+</div>
+
+<div class="container py-5 position-relative">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-white mb-3">Create Your Account</h1>
+                <div class="role-badge d-inline-block px-4 py-2 rounded-pill">
+                    <span class="text-dark fw-bold">Choose your role to get started</span>
+                </div>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <!-- Student Registration -->
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-lg student-card">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle bg-primary text-white mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/>
+                                </svg>
+                            </div>
+                            <h3>Student</h3>
+                            <p class="text-muted">Access quizzes, games, and track your learning progress</p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2">Play educational games</li>
+                                <li class="mb-2">Take quizzes</li>
+                                <li class="mb-2">View progress reports</li>
+                                <li>Track your achievements</li>
+                            </ul>
+                            <a href="{% url 'accounts:student_register' %}" class="btn btn-primary btn-lg w-100">Register as Student</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Teacher Registration -->
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-lg teacher-card">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle bg-success text-white mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3 1.752.593.69.76 1.456.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816zM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275zM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                                </svg>
+                            </div>
+                            <h3>Teacher</h3>
+                            <p class="text-muted">Create quizzes, monitor students, and generate reports</p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2">Create quizzes & games</li>
+                                <li class="mb-2">Monitor student progress</li>
+                                <li class="mb-2">Generate reports</li>
+                                <li>Track workload</li>
+                            </ul>
+                            <a href="{% url 'accounts:teacher_register' %}" class="btn btn-success btn-lg w-100">Register as Teacher</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Supervisor Registration -->
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-lg supervisor-card">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle bg-dark text-white mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h8zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H4z"/>
+                                    <path d="M4.5 10.5A.5.5 0 0 1 5 10h1v2.5a.5.5 0 0 1-1 0V11H5a.5.5 0 0 1-.5-.5zm5 0a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 0V11h1a.5.5 0 0 1 0 1h-6zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1H9a.5.5 0 0 1-.5.5zM7.5 6a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1z"/>
+                                </svg>
+                            </div>
+                            <h3>Supervisor</h3>
+                            <p class="text-muted">Manage accounts, view analytics, and oversee platform</p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li class="mb-2">Manage all accounts</li>
+                                <li class="mb-2">View analytics</li>
+                                <li class="mb-2">Verify accounts</li>
+                                <li>Assign teachers</li>
+                            </ul>
+                            <a href="{% url 'accounts:supervisor_register' %}" class="btn btn-dark btn-lg w-100">Register as Supervisor</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <div class="login-prompt-card p-4 rounded-4">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg login-btn w-75 py-3">
+                        Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.student-card, .teacher-card, .supervisor-card {
+    border-radius: 20px;
+    transition: transform 0.3s ease;
+}
+.student-card:hover {
+    transform: translateY(-10px);
+}
+.teacher-card:hover {
+    transform: translateY(-10px);
+}
+.supervisor-card:hover {
+    transform: translateY(-10px);
+}
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+    border: none;
+    padding: 12px 24px;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2d5a87 0%, #1e3a5f 100%);
+}
+.btn-success {
+    background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+    border: none;
+    padding: 12px 24px;
+}
+.btn-success:hover {
+    background: linear-gradient(135deg, #20c997 0%, #198754 100%);
+}
+.btn-dark {
+    background: linear-gradient(135deg, #1e3a5f 0%, #343a40 100%);
+    border: none;
+    padding: 12px 24px;
+}
+.btn-dark:hover {
+    background: linear-gradient(135deg, #343a40 0%, #1e3a5f 100%);
+}
+
+/* Animated Background */
+.register-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    z-index: -1;
+    overflow: hidden;
+}
+
+.floating-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 15s infinite ease-in-out;
+}
+
+.shape-1 {
+    width: 300px;
+    height: 300px;
+    background: white;
+    top: -50px;
+    left: -50px;
+    animation-delay: 0s;
+}
+
+.shape-2 {
+    width: 200px;
+    height: 200px;
+    background: #ffd700;
+    top: 20%;
+    right: 10%;
+    animation-delay: -3s;
+}
+
+.shape-3 {
+    width: 150px;
+    height: 150px;
+    background: #ff6b6b;
+    bottom: 30%;
+    left: 15%;
+    animation-delay: -6s;
+}
+
+.shape-4 {
+    width: 250px;
+    height: 250px;
+    background: #38ef7d;
+    bottom: 10%;
+    right: 20%;
+    animation-delay: -9s;
+}
+
+.shape-5 {
+    width: 180px;
+    height: 180px;
+    background: #f093fb;
+    top: 50%;
+    left: 50%;
+    animation-delay: -12s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(30px, 30px) rotate(45deg); }
+    50% { transform: translate(0, 60px) rotate(90deg); }
+    75% { transform: translate(-30px, 30px) rotate(135deg); }
+}
+
+/* Make cards more vibrant */
+.student-card, .teacher-card, .supervisor-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+/* Login prompt card */
+.login-prompt-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    min-width: 350px;
+    animation: card-glow 3s infinite;
+}
+
+.login-prompt-card p {
+    font-size: 1.3rem;
+    color: white !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.login-btn {
+    padding: 15px 40px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-width: 3px;
+    border-color: white !important;
+    color: #667eea !important;
+    background: white;
+    transition: all 0.3s ease;
+    border-radius: 50px;
+}
+
+.login-btn:hover {
+    transform: scale(1.05) translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #f093fb 0%, #667eea 100%);
+    color: white !important;
+}
+
+@keyframes card-glow {
+    0%, 100% {
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+    50% {
+        box-shadow: 0 10px 50px rgba(240, 147, 251, 0.5);
+    }
+}
+
+/* Role badge */
+.role-badge {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    animation: badge-pulse 2s infinite;
+}
+
+.role-badge span {
+    font-size: 1.2rem;
+}
+
+@keyframes badge-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+</style>
+
+{% endblock %}

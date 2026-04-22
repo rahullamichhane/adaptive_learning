@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Verification Pending - Adaptive Learning{% endblock %}
+{% block content %}
+
+<!-- Animated Background -->
+<div class="register-bg">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+</div>
+
+<div class="container py-5 position-relative">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="text-center mb-5">
+                <div class="icon-circle bg-warning mx-auto mb-4" style="width: 100px; height: 100px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" viewBox="0 0 16 16" class="text-dark">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                    </svg>
+                </div>
+                <h1 class="display-4 fw-bold text-white mb-3">Verification Pending</h1>
+                <p class="lead text-white-50">Your account is awaiting approval from a supervisor</p>
+            </div>
+            
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16" class="text-secondary">
+                            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.998-1.006l.292-1.624c.03-.26.23-.46.49-.46.183 0 .394.122.494.42l.088.93c-.292.17-.597.247-1 .247zm-2.14-3.784.536-.19c.088-.056.19-.086.303-.124.305-.103.682-.185.996-.283.185-.06.367-.142.457-.194l.084-.143c.104-.152.257-.232.41-.232.157 0 .313.084.41.232l.084.143c.1.052.272.134.457.194.314.098.69.18 1.005.283.113.038.215.068.303.124l.536.19c.234.074.385.277.385.52 0 .19-.11.37-.3.48l-.084.093c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143c-.104-.152-.257-.232-.41-.232-.157 0-.313.084-.41.232l-.084.143c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143c-.104-.152-.257-.232-.41-.232-.157 0-.313.084-.41.232l-.084.143c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143z"/>
+                            <path d="M8 1.5a.5.5 0 0 1 .5.5v5.5H11a.5.5 0 0 1 0 1H8.5V2a.5.5 0 0 1 .5-.5z"/>
+                        </svg>
+                    </div>
+                    
+                    <h4 class="mb-3">Thank you for registering!</h4>
+                    <p class="text-muted mb-4">
+                        Your account has been created successfully but requires verification by a supervisor before you can access the dashboard.
+                    </p>
+                    
+                    <div class="alert alert-info d-flex align-items-center" role="alert">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+                            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.998-1.006l.292-1.624c.03-.26.23-.46.49-.46.183 0 .394.122.494.42l.088.93c-.292.17-.597.247-1 .247zm-2.14-3.784.536-.19c.088-.056.19-.086.303-.124.305-.103.682-.185.996-.283.185-.06.367-.142.457-.194l.084-.143c.104-.152.257-.232.41-.232.157 0 .313.084.41.232l.084.143c.1.052.272.134.457.194.314.098.69.18 1.005.283.113.038.215.068.303.124l.536.19c.234.074.385.277.385.52 0 .19-.11.37-.3.48l-.084.093c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143c-.104-.152-.257-.232-.41-.232-.157 0-.313.084-.41.232l-.084.143c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143c-.104-.152-.257-.232-.41-.232-.157 0-.313.084-.41.232l-.084.143c-.2.147-.45.22-.72.22-.28 0-.53-.082-.73-.23l-.084-.143z"/>
+                        </svg>
+                        <div>
+                            <strong>What happens next?</strong><br>
+                            A supervisor will review your account and verify it. Once verified, you'll be able to log in and access your dashboard.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{% url 'accounts:home' %}" class="btn btn-outline-secondary btn-lg">
+                            Return to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-center text-white-50 mt-4">
+                Already verified? <a href="{% url 'accounts:login' %}" class="text-white text-decoration-none">Try logging in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

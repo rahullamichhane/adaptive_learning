@@ -1,0 +1,716 @@
+{% extends 'base.html' %}
+{% block title %}Supervisor Dashboard{% endblock %}
+{% block content %}
+
+<style>
+.dashboard-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+.table-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.bg-gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.bg-gradient-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.bg-gradient-secondary { background: linear-gradient(135deg, #636e72 0%, #b2bec3 100%); }
+.filter-form .form-select {
+    border-radius: 8px;
+    padding: 10px;
+}
+#userTypeTab .nav-link {
+    border-radius: 20px;
+    padding: 8px 20px;
+    margin-right: 5px;
+    color: #495057;
+    font-weight: 500;
+}
+#userTypeTab .nav-link.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+#userTypeTab .nav-link:hover:not(.active) {
+    background: #e9ecef;
+}
+</style>
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Supervisor Dashboard</h2>
+    <a href="{% url 'analytics:dashboard' %}" class="btn btn-primary">Analytics</a>
+  </div>
+  
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card dashboard-card text-white bg-gradient-primary">
+        <div class="card-body">
+          <h5>Total Teachers</h5>
+          <h2>{{ total_teachers }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card text-white bg-gradient-success">
+        <div class="card-body">
+          <h5>Active Teachers</h5>
+          <h2>{{ active_teachers }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card text-white bg-gradient-info">
+        <div class="card-body">
+          <h5>Total Students</h5>
+          <h2>{{ total_students }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card dashboard-card text-white bg-gradient-warning">
+        <div class="card-body">
+          <h5>Active Students</h5>
+          <h2>{{ active_students }}</h2>
+        </div>
+      </div>
+    </div>
+    {% if pending_count > 0 %}
+    <div class="col-md-3">
+      <div class="card dashboard-card text-white bg-gradient-secondary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+        <div class="card-body position-relative">
+          <h5>Pending Verifications</h5>
+          <h2>{{ pending_count }}</h2>
+          <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.8rem;">
+            {{ pending_count }} new
+          </span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Pending Verifications Alert -->
+  {% if pending_count > 0 %}
+  <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+      <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+    </svg>
+    <div>
+      <strong>{{ pending_count }} account(s) waiting for verification!</strong> 
+      <a href="#pendingVerifications" class="alert-link">Review pending teachers and students</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Action Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card dashboard-card h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Manage Users</h5>
+        </div>
+        <div class="card-body text-center">
+          <p>Create, verify, and manage teacher and student accounts.</p>
+          <a href="{% url 'accounts:manage_users' %}" class="btn btn-primary">Manage Users</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card dashboard-card h-100">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Analytics</h5>
+        </div>
+        <div class="card-body text-center">
+          <p>View detailed analytics and performance reports.</p>
+          <a href="{% url 'analytics:dashboard' %}" class="btn btn-info">View Analytics</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card dashboard-card h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Manage Curriculum</h5>
+        </div>
+        <div class="card-body text-center">
+          <p>Add and manage subjects and grades.</p>
+          <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#curriculumModal">Manage Curriculum</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Curriculum Management Modal -->
+  <div class="modal fade" id="curriculumModal" tabindex="-1" aria-labelledby="curriculumModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="curriculumModalLabel">Manage Curriculum</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs" id="curriculumTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="subjects-tab" data-bs-toggle="tab" data-bs-target="#subjects" type="button" role="tab">Subjects</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="grades-tab" data-bs-toggle="tab" data-bs-target="#grades" type="button" role="tab">Grades</button>
+            </li>
+          </ul>
+          <div class="tab-content mt-3" id="curriculumTabsContent">
+            <!-- Subjects Tab -->
+            <div class="tab-pane fade show active" id="subjects" role="tabpanel">
+              <form method="post" action="{% url 'dashboard:add_subject' %}" class="mb-3">
+                {% csrf_token %}
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <input type="text" name="name" class="form-control" placeholder="Subject Name" required>
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="icon" class="form-control" placeholder="Icon" value="*">
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="color" class="form-control" placeholder="Color (e.g. #007bff)" value="#007bff">
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Add</button>
+                  </div>
+                </div>
+              </form>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Icon</th>
+                      <th>Name</th>
+                      <th>Color</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                      <td>{{ subject.icon }}</td>
+                      <td><strong>{{ subject.name }}</strong></td>
+                      <td><span class="badge" style="background-color: {{ subject.color }};">{{ subject.color }}</span></td>
+                      <td>
+                        {% if subject.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <form method="post" action="{% url 'dashboard:toggle_subject' subject.id %}" style="display:inline;">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-outline-{% if subject.is_active %}danger{% else %}success{% endif %}">
+                            {% if subject.is_active %}Deactivate{% else %}Activate{% endif %}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No subjects found. Add one above.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- Grades Tab -->
+            <div class="tab-pane fade" id="grades" role="tabpanel">
+              <form method="post" action="{% url 'dashboard:add_grade' %}" class="mb-3">
+                {% csrf_token %}
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <input type="text" name="name" class="form-control" placeholder="Grade Name (e.g. Grade 1)" required>
+                  </div>
+                  <div class="col-md-3">
+                    <input type="number" name="level" class="form-control" placeholder="Level (1-12)" min="1" max="12" required>
+                  </div>
+                  <div class="col-md-3">
+                    <input type="text" name="description" class="form-control" placeholder="Description (optional)">
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Add</button>
+                  </div>
+                </div>
+              </form>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Name</th>
+                      <th>Level</th>
+                      <th>Description</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for grade in grades %}
+                    <tr>
+                      <td><strong>{{ grade.name }}</strong></td>
+                      <td>{{ grade.level }}</td>
+                      <td>{{ grade.description|truncatechars:30 }}</td>
+                      <td>
+                        {% if grade.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <form method="post" action="{% url 'dashboard:toggle_grade' grade.id %}" style="display:inline;">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-outline-{% if grade.is_active %}danger{% else %}success{% endif %}">
+                            {% if grade.is_active %}Deactivate{% else %}Activate{% endif %}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No grades found. Add one above.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Verifications Section -->
+  {% if pending_count > 0 %}
+  <div class="row mb-4" id="pendingVerifications">
+    <div class="col-12">
+      <div class="card table-card border-warning">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Pending Verifications</h5>
+          <span class="badge bg-dark">{{ pending_count }} pending</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Email</th>
+                  <th>Date Registered</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user in pending_verifications %}
+                <tr>
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.get_full_name|default:user.username }}</td>
+                  <td>
+                    {% if user.role == 'teacher' %}
+                    <span class="badge bg-info">Teacher</span>
+                    {% else %}
+                    <span class="badge bg-primary">Student</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ user.email|default:"N/A" }}</td>
+                  <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                  <td>
+                    {% if user.is_verified %}
+                    <a href="{% url 'accounts:cancel_verify_user' user.id %}" class="btn btn-sm btn-warning" onclick="return confirm('Cancel verification? User will not be able to log in.')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                      </svg>
+                      Cancel Verify
+                    </a>
+                    <a href="{% url 'accounts:delete_user' user.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this user completely? This action cannot be undone.')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                        <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                      </svg>
+                      Delete
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:verify_user' user.id %}" class="btn btn-sm btn-success" onclick="return confirm('Verify this user? They will be able to log in after verification.')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+                      </svg>
+                      Verify
+                    </a>
+                    <a href="{% url 'accounts:delete_user' user.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Reject and delete this user? This action cannot be undone.')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                      </svg>
+                      Reject
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:edit_user' user.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Teachers Section with Filter -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card table-card">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">All Teachers</h5>
+          <span class="badge bg-light text-success">{{ teacher_data.paginator.count }} Teachers</span>
+        </div>
+        
+        <!-- Teacher Filter -->
+        <div class="card-body bg-light border-bottom">
+          <form method="get" class="row g-3 filter-form">
+            <div class="col-md-4">
+              <label class="form-label">Filter by Subject</label>
+              <select name="subject" class="form-select" onchange="this.form.submit()">
+                <option value="">All Subjects</option>
+                {% for subject in teacher_subjects %}
+                <option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %}>{{ subject }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% if class_filter %}
+            <input type="hidden" name="class_level" value="{{ class_filter }}">
+            {% endif %}
+            {% if subject_filter or class_filter %}
+            <div class="col-md-4 d-flex align-items-end">
+              <a href="{% url 'dashboard:supervisor' %}" class="btn btn-outline-secondary">Clear Filter</a>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+        
+        <!-- Teacher Pagination Info -->
+        <div class="card-body bg-light py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Showing page {{ teacher_data.number }} of {{ teacher_data.paginator.num_pages }} ({{ teacher_data.paginator.count }} teachers)</span>
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                {% if teacher_data.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?teacher_page={{ teacher_data.previous_page_number }}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}{% if class_filter %}&class_level={{ class_filter }}{% endif %}">Previous</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+                
+                {% for num in teacher_data.paginator.page_range %}
+                  {% if teacher_data.number == num %}
+                  <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                  {% elif num > teacher_data.number|add:'-3' and num < teacher_data.number|add:'3' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?teacher_page={{ num }}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}{% if class_filter %}&class_level={{ class_filter }}{% endif %}">{{ num }}</a>
+                  </li>
+                  {% endif %}
+                {% endfor %}
+                
+                {% if teacher_data.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?teacher_page={{ teacher_data.next_page_number }}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}{% if class_filter %}&class_level={{ class_filter }}{% endif %}">Next</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+        </div>
+        
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Subject Specialization</th>
+                  <th>Subjects Taught</th>
+                  <th>Classes Assigned</th>
+                  <th>Workload (hrs)</th>
+                  <th>Quizzes Created</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in teacher_data %}
+                <tr>
+                  <td><strong>{{ t.name }}</strong></td>
+                  <td>{{ t.username }}</td>
+                  <td><span class="badge bg-info">{{ t.subject }}</span></td>
+                  <td>
+                    {% if t.subjects|length > 0 %}
+                      {% for subject in t.subjects %}
+                      <span class="badge bg-secondary me-1">{{ subject }}</span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if t.classes|length > 0 %}
+                      {% for cls in t.classes %}
+                      <span class="badge bg-warning text-dark me-1">{{ cls }}</span>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ t.workload_hours|floatformat:1 }}</td>
+                  <td>{{ t.quizzes_created }}</td>
+                  <td>
+                    {% if t.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'dashboard:teacher_detail' t.id %}" class="btn btn-sm btn-outline-primary">Details</a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center py-4">No teachers found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Section with Filter -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card table-card">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">All Students</h5>
+          <span class="badge bg-light text-info">{{ student_data.paginator.count }} Students</span>
+        </div>
+        
+        <!-- Student Filter -->
+        <div class="card-body bg-light border-bottom">
+          <form method="get" class="row g-3 filter-form">
+            <div class="col-md-4">
+              <label class="form-label">Filter by Class</label>
+              <select name="class_level" class="form-select" onchange="this.form.submit()">
+                <option value="">All Classes</option>
+                {% for cls in class_choices %}
+                <option value="{{ cls }}" {% if class_filter == cls %}selected{% endif %}>{{ cls }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {% if subject_filter %}
+            <input type="hidden" name="subject" value="{{ subject_filter }}">
+            {% endif %}
+            {% if class_filter or subject_filter %}
+            <div class="col-md-4 d-flex align-items-end">
+              <a href="{% url 'dashboard:supervisor' %}" class="btn btn-outline-secondary">Clear Filter</a>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+        
+        <!-- Student Pagination Info -->
+        <div class="card-body bg-light py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Showing page {{ student_data.number }} of {{ student_data.paginator.num_pages }} ({{ student_data.paginator.count }} students)</span>
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                {% if student_data.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?student_page={{ student_data.previous_page_number }}{% if class_filter %}&class_level={{ class_filter }}{% endif %}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}">Previous</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+                
+                {% for num in student_data.paginator.page_range %}
+                  {% if student_data.number == num %}
+                  <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                  {% elif num > student_data.number|add:'-3' and num < student_data.number|add:'3' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?student_page={{ num }}{% if class_filter %}&class_level={{ class_filter }}{% endif %}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}">{{ num }}</a>
+                  </li>
+                  {% endif %}
+                {% endfor %}
+                
+                {% if student_data.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?student_page={{ student_data.next_page_number }}{% if class_filter %}&class_level={{ class_filter }}{% endif %}{% if subject_filter %}&subject={{ subject_filter }}{% endif %}">Next</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+        </div>
+        
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Class</th>
+                  <th>Avg Score</th>
+                  <th>Learning Time (min)</th>
+                  <th>Quiz Attempts</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in student_data %}
+                <tr>
+                  <td><strong>{{ s.name }}</strong></td>
+                  <td>{{ s.username }}</td>
+                  <td><span class="badge bg-warning text-dark">{{ s.class }}</span></td>
+                  <td>
+                    {% if s.avg_score >= 60 %}
+                      <span class="text-success">{{ s.avg_score|floatformat:1 }}%</span>
+                    {% elif s.avg_score >= 40 %}
+                      <span class="text-warning">{{ s.avg_score|floatformat:1 }}%</span>
+                    {% else %}
+                      <span class="text-danger">{{ s.avg_score|floatformat:1 }}%</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ s.learning_time }}</td>
+                  <td>{{ s.attempts_count }}</td>
+                  <td>
+                    {% if s.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'dashboard:student_detail' s.id %}" class="btn btn-sm btn-outline-primary">Details</a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-4">No students found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Chart -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card table-card">
+        <div class="card-header bg-primary text-white">
+          <h5>Student Performance Distribution</h5>
+        </div>
+        <div class="card-body">
+          {% if performance_chart %}
+          <img src="data:image/png;base64,{{ performance_chart }}" class="img-fluid" alt="Performance Chart">
+          {% else %}
+          <p class="text-muted text-center">No performance data yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card table-card">
+        <div class="card-header bg-warning text-dark">
+          <h5>Quick Stats</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-6">
+              <h3>{{ total_teachers|add:total_students }}</h3>
+              <p class="text-muted mb-0">Total Users</p>
+            </div>
+            <div class="col-6">
+              <h3>{{ active_teachers|add:active_students }}</h3>
+              <p class="text-muted mb-0">Active Users</p>
+            </div>
+          </div>
+          <hr>
+          <div class="row text-center">
+            <div class="col-6">
+              <h3 class="text-success">{{ avg_teacher_workload|floatformat:1 }}</h3>
+              <p class="text-muted mb-0">Avg Teacher Hours</p>
+            </div>
+            <div class="col-6">
+              <h3 class="text-info">{{ avg_student_score|floatformat:1 }}%</h3>
+              <p class="text-muted mb-0">Avg Student Score</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Reports Section -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card table-card">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Teacher Reports</h5>
+          <span class="badge bg-light text-danger">{{ teacher_reports|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Title</th>
+                  <th>Type</th>
+                  <th>From Teacher</th>
+                  <th>About Student</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for report in teacher_reports %}
+                <tr>
+                  <td><strong>{{ report.title }}</strong></td>
+                  <td><span class="badge bg-secondary">{{ report.get_report_type_display }}</span></td>
+                  <td>{{ report.sender.username|default:"N/A" }}</td>
+                  <td>{{ report.student.username|default:"N/A" }}</td>
+                  <td>{{ report.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-4">No reports from teachers yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

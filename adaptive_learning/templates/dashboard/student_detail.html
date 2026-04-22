@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block title %}Student Details - {{ student.username }}{% endblock %}
+{% block content %}
+
+<style>
+.dashboard-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+.table-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.bg-gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.bg-gradient-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Student Details: {{ student.get_full_name }}</h2>
+        <a href="{% url 'dashboard:supervisor' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Student Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card dashboard-card text-white bg-gradient-primary">
+                <div class="card-body">
+                    <h5>Username</h5>
+                    <h3>{{ student.username }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card text-white bg-gradient-success">
+                <div class="card-body">
+                    <h5>Class</h5>
+                    <h3>{{ student_profile.class_level|default:"N/A" }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card text-white bg-gradient-info">
+                <div class="card-body">
+                    <h5>Guardian</h5>
+                    <h6>{{ student_profile.guardian_name|default:"N/A" }}</h6>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card dashboard-card text-white bg-gradient-warning">
+                <div class="card-body">
+                    <h5>Status</h5>
+                    <h3>
+                        {% if student.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Stats -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Performance Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4>{{ avg_score|floatformat:1 }}%</h4>
+                            <p class="text-muted mb-0">Average Score</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ total_attempts }}</h4>
+                            <p class="text-muted mb-0">Total Quiz Attempts</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ passed_attempts }}</h4>
+                            <p class="text-muted mb-0">Passed Quizzes</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ student_profile.performance_score|default:0|floatformat:1 }}%</h4>
+                            <p class="text-muted mb-0">Performance Score</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weak Areas -->
+    {% if student_profile.weak_areas %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Weak Areas</h5>
+                </div>
+                <div class="card-body">
+                    {% for weak in student_profile.weak_areas %}
+                    <span class="badge bg-danger me-2 mb-2">{{ weak.topic|default:weak }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Strong Areas -->
+    {% if student_profile.strong_areas %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Strong Areas</h5>
+                </div>
+                <div class="card-body">
+                    {% for strong in student_profile.strong_areas %}
+                    <span class="badge bg-success me-2 mb-2">{{ strong.topic|default:strong }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quiz Attempts -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Quiz Attempts</h5>
+                    <span class="badge bg-light text-success">{{ quiz_attempts|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Quiz</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Passed</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attempt in quiz_attempts %}
+                                <tr>
+                                    <td><strong>{{ attempt.quiz.title }}</strong></td>
+                                    <td>{{ attempt.score|floatformat:1 }}</td>
+                                    <td>
+                                        {% if attempt.percentage >= 60 %}
+                                        <span class="text-success">{{ attempt.percentage|floatformat:1 }}%</span>
+                                        {% elif attempt.percentage >= 40 %}
+                                        <span class="text-warning">{{ attempt.percentage|floatformat:1 }}%</span>
+                                        {% else %}
+                                        <span class="text-danger">{{ attempt.percentage|floatformat:1 }}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if attempt.is_passed %}
+                                        <span class="badge bg-success">Passed</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ attempt.started_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No quiz attempts yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Sessions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Game Sessions</h5>
+                    <span class="badge bg-light text-warning">{{ game_sessions|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Game</th>
+                                    <th>Type</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in game_sessions %}
+                                <tr>
+                                    <td><strong>{{ session.game.title }}</strong></td>
+                                    <td><span class="badge bg-info">{{ session.game.get_game_type_display }}</span></td>
+                                    <td>{{ session.score|floatformat:1 }}</td>
+                                    <td>
+                                        {% if session.percentage >= 60 %}
+                                        <span class="text-success">{{ session.percentage|floatformat:1 }}%</span>
+                                        {% else %}
+                                        <span class="text-warning">{{ session.percentage|floatformat:1 }}%</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ session.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No game sessions yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports About Student -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Teacher Reports</h5>
+                    <span class="badge bg-light text-danger">{{ reports|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>From Teacher</th>
+                                    <th>To</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td><strong>{{ report.title }}</strong></td>
+                                    <td><span class="badge bg-secondary">{{ report.get_report_type_display }}</span></td>
+                                    <td>{{ report.sender.username|default:"N/A" }}</td>
+                                    <td>{{ report.recipient.username }}</td>
+                                    <td>{{ report.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No reports about this student yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

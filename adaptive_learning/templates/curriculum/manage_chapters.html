@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Chapters{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="mb-3">
+                Manage Chapters
+            </h2>
+            <p class="text-muted">Organize chapters by subject and grade level</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addChapterModal">
+                Add Chapter
+            </button>
+        </div>
+    </div>
+
+    <!-- Subject Tabs -->
+    <ul class="nav nav-tabs mb-4" id="subjectTabs" role="tablist">
+        {% for subject in subjects %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if forloop.first %}active{% endif %}" 
+                    id="tab-{{ subject.id }}" 
+                    data-bs-toggle="tab" 
+                    data-bs-target="#subject-{{ subject.id }}" 
+                    type="button" 
+                    role="tab">
+                <span class="me-1">{{ subject.icon }}</span> {{ subject.name }}
+            </button>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Subject Content -->
+    <div class="tab-content" id="subjectTabContent">
+        {% for subject in subjects %}
+        <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" 
+             id="subject-{{ subject.id }}" 
+             role="tabpanel">
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <span class="me-2">{{ subject.icon }}</span> {{ subject.name }} Chapters
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% with chapters=subject.chapters.all %}
+                            {% if chapters %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th width="50">#</th>
+                                            <th>Chapter Name</th>
+                                            <th>Grade</th>
+                                            <th>Order</th>
+                                            <th>Topics</th>
+                                            <th>Status</th>
+                                            <th width="150">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for chapter in chapters %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>
+                                                <strong>{{ chapter.name }}</strong>
+                                                {% if chapter.description %}
+                                                <br><small class="text-muted">{{ chapter.description|truncatewords:20 }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td><span class="badge bg-secondary">{{ chapter.grade.name }}</span></td>
+                                            <td>{{ chapter.order }}</td>
+                                            <td>
+                                                <span class="badge bg-info">{{ chapter.topics.count }} topics</span>
+                                                <a href="{% url 'curriculum:manage_topics' chapter.id %}" 
+                                                   class="btn btn-sm btn-outline-primary ms-2">
+                                                    Manage
+                                                </a>
+                                            </td>
+                                            <td>
+                                                {% if chapter.is_active %}
+                                                <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-warning" title="Edit">Edit</a>
+                                                <form action="{% url 'curriculum:delete_chapter' chapter.id %}" 
+                                                      method="post" 
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Delete this chapter?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <p class="mb-3">No chapters found for this subject.</p>
+                                <button class="btn btn-primary" onclick="openAddModal('{{ subject.id }}')">
+                                    Add First Chapter
+                                </button>
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Add Chapter Modal -->
+<div class="modal fade" id="addChapterModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Add New Chapter
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{% url 'curriculum:add_chapter' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                            <select name="subject" id="subject" class="form-select" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.icon }} {{ subject.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="grade" class="form-label">Grade <span class="text-danger">*</span></label>
+                            <select name="grade" id="grade" class="form-select" required>
+                                <option value="">Select Grade</option>
+                                {% for grade in grades %}
+                                <option value="{{ grade.name }}">{{ grade.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="name" class="form-label">Chapter Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="name" class="form-control" 
+                                   placeholder="e.g., Introduction to Algebra" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="order" class="form-label">Order</label>
+                            <input type="number" name="order" id="order" class="form-control" 
+                                   value="0" min="0">
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea name="description" id="description" class="form-control" 
+                                      rows="2" placeholder="Brief chapter description..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="topics" class="form-label">Topics (one per line)</label>
+                            <textarea name="topics" id="topics" class="form-control" 
+                                      rows="5" placeholder="Basic Operations&#10;Linear Equations&#10;Word Problems"></textarea>
+                            <small class="text-muted">Enter each topic on a new line</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        Save Chapter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Pre-select subject when opened from subject tab
+function openAddModal(subjectId) {
+    $('#subject').val(subjectId);
+    $('#addChapterModal').modal('show');
+}
+</script>
+{% endblock %} Pre-select subject when opened from subject tab
+function openAddModal(subjectId) {
+    $('#subject').val(subjectId);
+    $('#addChapterModal').modal('show');
+}
+</script>
+{% endblock %}

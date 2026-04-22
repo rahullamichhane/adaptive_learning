@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Registration - Adaptive Learning{% endblock %}
+{% block content %}
+
+<!-- Animated Background -->
+<div class="register-bg">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+    </div>
+</div>
+
+<div class="container py-5 position-relative">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h2 class="mb-0">Teacher Registration</h2>
+                    <p class="mb-0">Create your teacher account</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Account Information -->
+                        <h4 class="mb-3 pb-2 border-bottom">Account Information</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Username *</label>
+                                {{ user_form.username }}
+                                {% if user_form.username.errors %}
+                                <div class="text-danger small">{{ user_form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email Address *</label>
+                                {{ user_form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Password *</label>
+                                {{ user_form.password1 }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Confirm Password *</label>
+                                {{ user_form.password2 }}
+                            </div>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <h4 class="mb-3 mt-4 pb-2 border-bottom">Personal Information</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name *</label>
+                                {{ user_form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name *</label>
+                                {{ user_form.last_name }}
+                            </div>
+                        </div>
+
+                        <!-- Professional Information -->
+                        <h4 class="mb-3 mt-4 pb-2 border-bottom">Professional Information</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Subject Specialization (Primary) *</label>
+                                {{ teacher_form.subject_specialization }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Qualification</label>
+                                {{ teacher_form.qualification }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Select All Subjects You Teach</label>
+                                <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                    {% for subject in teacher_form.subjects %}
+                                    <div class="form-check form-check-inline me-3 mb-2">
+                                        {{ subject }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% if teacher_form.subjects.help_text %}
+                                <small class="text-muted">{{ teacher_form.subjects.help_text }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Select All Grades You Teach</label>
+                                <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                                    {% for grade in teacher_form.grades %}
+                                    <div class="form-check form-check-inline me-3 mb-2">
+                                        {{ grade }}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% if teacher_form.grades.help_text %}
+                                <small class="text-muted">{{ teacher_form.grades.help_text }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Max Workload Hours</label>
+                                {{ teacher_form.max_workload_hours }}
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-success btn-lg w-100">Create Teacher Account</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+}
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+.form-label {
+    font-weight: 500;
+    color: #333;
+}
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 12px;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+}
+.btn-success {
+    background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+    border: none;
+    padding: 12px 24px;
+}
+.btn-success:hover {
+    background: linear-gradient(135deg, #20c997 0%, #198754 100%);
+}
+h4 {
+    color: #198754;
+}
+
+/* Animated Background */
+.register-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    z-index: -1;
+    overflow: hidden;
+}
+
+.floating-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 15s infinite ease-in-out;
+}
+
+.shape-1 {
+    width: 300px;
+    height: 300px;
+    background: white;
+    top: -50px;
+    left: -50px;
+}
+
+.shape-2 {
+    width: 200px;
+    height: 200px;
+    background: #ffd700;
+    top: 20%;
+    right: 10%;
+    animation-delay: -3s;
+}
+
+.shape-3 {
+    width: 150px;
+    height: 150px;
+    background: #ff6b6b;
+    bottom: 30%;
+    left: 15%;
+    animation-delay: -6s;
+}
+
+.shape-4 {
+    width: 250px;
+    height: 250px;
+    background: #38ef7d;
+    bottom: 10%;
+    right: 20%;
+    animation-delay: -9s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(30px, 30px) rotate(45deg); }
+    50% { transform: translate(0, 60px) rotate(90deg); }
+    75% { transform: translate(-30px, 30px) rotate(135deg); }
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+}
+</style>
+
+{% endblock %}

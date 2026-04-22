@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 d-flex justify-content-between align-items-center mb-4">
+            <h2>Teacher Dashboard</h2>
+            <a href="{% url 'dashboard:teacher' %}" class="btn btn-outline-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+                    <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h3v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146z"/>
+                </svg>
+                Main Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <h2>{{ student_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Quizzes Created</h5>
+                    <h2>{{ quizzes_created }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Games Created</h5>
+                    <h2>{{ games_created }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Reports Sent</h5>
+                    <h2>{{ reports_sent }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header"><h5>Quick Actions</h5></div>
+                <div class="card-body">
+                    <a href="{% url 'teacher:manage_subjects' %}" class="btn btn-primary me-2">Subjects</a>
+                    <a href="{% url 'teacher:manage_chapters' %}" class="btn btn-info me-2">Chapters</a>
+                    <a href="{% url 'teacher:create_content' %}" class="btn btn-success me-2">Create Content</a>
+                    <a href="{% url 'teacher:manage_quizzes' %}" class="btn btn-warning me-2">Manage Quizzes</a>
+                    <a href="{% url 'teacher:manage_attendance' %}" class="btn btn-secondary me-2">Attendance</a>
+                    <a href="{% url 'teacher:students' %}" class="btn btn-dark me-2">View Students</a>
+                    <a href="{% url 'teacher:reports' %}" class="btn btn-info me-2">Student Reports</a>
+                    <a href="{% url 'teacher:weak_areas' %}" class="btn btn-warning me-2">Weak Areas</a>
+                    <a href="{% url 'teacher:send_report' %}" class="btn btn-success me-2">Send Report</a>
+                    <a href="{% url 'teacher:question_bank' %}" class="btn btn-outline-dark me-2">Question Bank</a>
+                    <a href="{% url 'teacher:adaptive_content' %}" class="btn btn-primary">Adaptive Content</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Student Performance Sections -->
+    <div class="row mb-4">
+        <!-- Weak Performers -->
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Weak Performers</h5>
+                </div>
+                <div class="card-body">
+                    {% if weak_performers %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Avg Score</th>
+                                        <th>Attempts</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in weak_performers %}
+                                    <tr>
+                                        <td><strong>{{ student.name }}</strong></td>
+                                        <td>
+                                            <span class="badge bg-danger">{{ student.avg_score|floatformat:1 }}%</span>
+                                        </td>
+                                        <td>{{ student.total_attempts }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No weak performers found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <!-- Strong Performers -->
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Strong Performers</h5>
+                </div>
+                <div class="card-body">
+                    {% if strong_performers %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Avg Score</th>
+                                        <th>Attempts</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in strong_performers %}
+                                    <tr>
+                                        <td><strong>{{ student.name }}</strong></td>
+                                        <td>
+                                            <span class="badge bg-success">{{ student.avg_score|floatformat:1 }}%</span>
+                                        </td>
+                                        <td>{{ student.total_attempts }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No strong performers found yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header"><h5>Your Classes</h5></div>
+                <div class="card-body">
+                    {% if teacher_classes %}
+                        <ul class="list-group">
+                        {% for tc in teacher_classes %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                {{ tc.class_level }} - {{ tc.subject }}
+                                <span class="badge bg-primary rounded-pill">{{ tc.get_student_count }}</span>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">No classes assigned yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header"><h5>Recent Activities</h5></div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <ul class="list-group">
+                        {% for activity in recent_activities %}
+                            <li class="list-group-item">
+                                <small class="text-muted">{{ activity.created_at|date:"M d, H:i" }}</small><br>
+                                <strong>{{ activity.student.username }}</strong> - {{ activity.get_activity_type_display }}
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">No recent activities.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+%}

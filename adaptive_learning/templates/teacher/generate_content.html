@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+{% block title %}AI Generate Content{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4 fw-bold">AI Generate Content</h2>
+    
+    <ul class="nav nav-tabs mb-4" id="inputModeTabs">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#quick-mode">Quick Input</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#content-mode">Content Input</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pdf-mode">PDF Upload</button>
+        </li>
+    </ul>
+    
+    <div class="tab-content">
+        <!-- Quick Input Mode -->
+        <div class="tab-pane fade show active" id="quick-mode">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Quick Input Mode</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="quickForm">
+                                <input type="hidden" name="input_mode" value="quick">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Title *</label>
+                                    <input type="text" id="quizTitle" class="form-control" placeholder="Enter quiz title" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Grade/Class *</label>
+                                    <select id="gradeSelect" class="form-select" required>
+                                        <option value="">Select Grade</option>
+                                        {% for grade in grades %}
+                                        <option value="{{ grade }}">{{ grade }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Subject *</label>
+                                    <select id="subjectSelect" class="form-select" required disabled>
+                                        <option value="">Select Subject</option>
+                                        {% for subject in subjects %}
+                                        <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Chapter *</label>
+                                    <select id="chapterSelect" class="form-select" required disabled>
+                                        <option value="">Select Chapter</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Chapter Description *</label>
+                                    <textarea id="chapterDescription" class="form-control" rows="3" placeholder="Brief description of the chapter" required></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Difficulty</label>
+                                    <select id="difficulty" class="form-select">
+                                        <option value="1">Easy</option>
+                                        <option value="2" selected>Medium</option>
+                                        <option value="3">Hard</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Number of Questions</label>
+                                    <input type="number" id="questionCount" class="form-control" value="20" min="1" max="50">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Question Type</label>
+                                    <select id="questionType" class="form-select">
+                                        <option value="multiple_choice">Multiple Choice</option>
+                                        <option value="true_false">True/False</option>
+                                        <option value="short_answer">Short Answer</option>
+                                        <option value="fill_blank">Fill in the Blank</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="includeHints" class="form-check-input" checked>
+                                        <label class="form-check-label" for="includeHints">Include Hints</label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="includeExplanations" class="form-check-input" checked>
+                                        <label class="form-check-label" for="includeExplanations">Include Explanations</label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100" id="generateBtn">Generate Questions</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-success text-white d-flex justify-content-between">
+                            <h5 class="mb-0">Generated Questions</h5>
+                            <span class="badge bg-warning" id="questionCountBadge">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="questionsContainer">
+                                <p class="text-muted text-center">Click Generate to create questions</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm mt-3" id="saveSection" style="display:none;">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <button class="btn btn-success w-100" id="saveQuizBtn">Save Quiz (Draft)</button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-primary w-100" id="publishQuizBtn">Save & Publish</button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-secondary w-100" onclick="exportQuestions()">Export</button>
+                                </div>
+                            </div>
+                            <p class="text-muted mt-2 mb-0"><small>Published quizzes will be available to students immediately.</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content Input Mode -->
+        <div class="tab-pane fade" id="content-mode">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Content Input Mode</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="contentForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Grade/Class *</label>
+                                    <select id="contentGradeSelect" class="form-select" required>
+                                        <option value="">Select Grade</option>
+                                        {% for grade in grades %}
+                                        <option value="{{ grade }}">{{ grade }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Lesson Content *</label>
+                                    <textarea id="lessonContent" class="form-control" rows="8" placeholder="Paste lesson content here" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Difficulty</label>
+                                    <select id="contentDifficulty" class="form-select">
+                                        <option value="1">Easy</option>
+                                        <option value="2" selected>Medium</option>
+                                        <option value="3">Hard</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Number of Questions</label>
+                                    <input type="number" id="contentQuestionCount" class="form-control" value="20" min="1" max="50">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Generate Questions</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Generated Questions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="contentQuestionsContainer">
+                                <p class="text-muted text-center">Click Generate to create questions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PDF Mode -->
+        <div class="tab-pane fade" id="pdf-mode">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">PDF Upload Mode</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="pdfForm" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label class="form-label">Grade/Class *</label>
+                                    <select id="pdfGradeSelect" class="form-select" required>
+                                        <option value="">Select Grade</option>
+                                        {% for grade in grades %}
+                                        <option value="{{ grade }}">{{ grade }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Subject *</label>
+                                    <select id="pdfSubjectSelect" class="form-select" required>
+                                        <option value="">Select Subject</option>
+                                        {% for subject in subjects %}
+                                        <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Upload PDF *</label>
+                                    <input type="file" id="pdfFile" class="form-control" accept=".pdf" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Generate Questions</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Generated Questions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="pdfQuestionsContainer">
+                                <p class="text-muted text-center">Click Generate to create questions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const chaptersData = {{ chapters_json|safe }};
+let generatedQuestions = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const subjectSelect = document.getElementById('subjectSelect');
+    const gradeSelect = document.getElementById('gradeSelect');
+    const chapterSelect = document.getElementById('chapterSelect');
+
+    // Grade change - filter subjects by chapters for that grade
+    if (gradeSelect) {
+        gradeSelect.addEventListener('change', function() {
+            const grade = this.value;
+            chapterSelect.innerHTML = '<option value="">Select Chapter</option>';
+            chapterSelect.disabled = true;
+            
+            if (grade) {
+                // Enable subject dropdown - it shows teacher's subjects from server
+                subjectSelect.disabled = false;
+                
+                // Filter subjects that have chapters for this grade
+                const gradeChapters = chaptersData.filter(c => String(c.grade) === grade);
+                const validSubjectIds = new Set(gradeChapters.map(c => c.subject_id));
+                
+                // Hide subjects without chapters for this grade
+                Array.from(subjectSelect.options).forEach(option => {
+                    if (option.value && validSubjectIds.size > 0 && !validSubjectIds.has(parseInt(option.value))) {
+                        option.style.display = 'none';
+                    } else {
+                        option.style.display = '';
+                    }
+                });
+            } else {
+                subjectSelect.disabled = true;
+            }
+        });
+    }
+
+    // Subject change - load chapters for that grade + subject
+    if (subjectSelect) {
+        subjectSelect.addEventListener('change', function() {
+            const grade = gradeSelect.value;
+            const subjectId = this.value;
+            chapterSelect.innerHTML = '<option value="">Select Chapter</option>';
+            
+            if (subjectId && grade) {
+                const filteredChapters = chaptersData.filter(c => String(c.grade) === grade && c.subject_id == subjectId);
+                
+                if (filteredChapters.length > 0) {
+                    filteredChapters.forEach(chapter => {
+                        const option = document.createElement('option');
+                        option.value = chapter.id;
+                        option.textContent = chapter.name;
+                        chapterSelect.appendChild(option);
+                    });
+                    chapterSelect.disabled = false;
+                } else {
+                    // No chapters in DB - add placeholder option
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No chapters yet - enter description below';
+                    chapterSelect.appendChild(option);
+                    chapterSelect.disabled = false;
+                }
+            } else {
+                chapterSelect.disabled = true;
+            }
+        });
+    }
+
+    // Quick Form Submit
+    const quickForm = document.getElementById('quickForm');
+    if (quickForm) {
+        quickForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            
+            const formData = {
+                input_mode: 'quick',
+                title: document.getElementById('quizTitle').value,
+                subject_id: subjectSelect.value,
+                subject_name: subjectSelect.options[subjectSelect.selectedIndex].text,
+                grade: gradeSelect.value,
+                chapter_id: chapterSelect.value,
+                chapter_name: chapterSelect.options[chapterSelect.selectedIndex].text,
+                chapter_description: document.getElementById('chapterDescription').value,
+                difficulty: document.getElementById('difficulty').value,
+                question_count: parseInt(document.getElementById('questionCount').value),
+                question_type: document.getElementById('questionType').value,
+                include_hints: document.getElementById('includeHints').checked,
+                include_explanations: document.getElementById('includeExplanations').checked
+            };
+
+            try {
+                const response = await fetch('{% url "teacher:generate_questions_api" %}', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error('Server error ' + response.status + ': ' + text);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    generatedQuestions = data.questions;
+                    displayQuestions(data.questions);
+                    document.getElementById('saveSection').style.display = 'block';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Full error:', error);
+                alert('Failed: ' + error.message + (error.trace ? '. Trace: ' + error.trace : ''));
+            }
+            
+            btn.disabled = false;
+            btn.textContent = 'Generate Questions';
+        });
+    }
+
+    function displayQuestions(questions) {
+        const container = document.getElementById('questionsContainer');
+        if (!container) return;
+        
+        if (questions.length === 0) {
+            container.innerHTML = '<p class="text-muted">No questions generated.</p>';
+            document.getElementById('questionCountBadge').textContent = '0';
+            return;
+        }
+        
+        let html = '<div class="mb-3"><button class="btn btn-sm btn-secondary" onclick="editAllQuestions()">Edit All</button></div>';
+        questions.forEach((q, index) => {
+            const optionsHtml = q.options && q.options.length > 0 
+                ? q.options.map((opt, oi) => `
+                    <div class="input-group mb-1">
+                        <span class="input-group-text">${String.fromCharCode(65+oi)}</span>
+                        <input type="text" class="form-control option-input" data-index="${index}" data-opt="${oi}" value="${opt}">
+                    </div>`).join('')
+                : '';
+            
+            const showOptions = ['multiple_choice', 'true_false'].includes(q.question_type);
+            
+            html += `
+            <div class="card mb-3 question-card" data-index="${index}">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <span>Q${index + 1}</span>
+                    <button class="btn btn-sm btn-primary" onclick="editQuestion(${index})">Edit</button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label class="form-label">Question:</label>
+                        <input type="text" class="form-control question-input" data-index="${index}" value="${q.question_text}">
+                    </div>
+                    ${showOptions ? `
+                    <div class="mb-2">
+                        <label class="form-label">Options:</label>
+                        ${optionsHtml}
+                    </div>` : ''}
+                    <div class="mb-2">
+                        <label class="form-label">Correct Answer:</label>
+                        <input type="text" class="form-control answer-input" data-index="${index}" value="${q.correct_answer}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Hint (optional):</label>
+                        <input type="text" class="form-control hint-input" data-index="${index}" value="${q.hint || ''}">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Explanation:</label>
+                        <textarea class="form-control explanation-input" data-index="${index}" rows="2">${q.explanation || ''}</textarea>
+                    </div>
+                </div>
+            </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+        document.getElementById('questionCountBadge').textContent = questions.length;
+    }
+    
+    function editQuestion(index) {
+        const card = document.querySelector(`.question-card[data-index="${index}"]`);
+        generatedQuestions[index] = {
+            question_text: card.querySelector('.question-input').value,
+            question_type: 'multiple_choice',
+            options: Array.from(card.querySelectorAll('.option-input')).map(i => i.value),
+            correct_answer: card.querySelector('.answer-input').value,
+            hint: card.querySelector('.hint-input').value,
+            explanation: card.querySelector('.explanation-input').value,
+            points: 1
+        };
+        alert('Question ' + (index+1) + ' updated!');
+    }
+    
+    function saveAllEdits() {
+        document.querySelectorAll('.question-card').forEach((card, index) => {
+            generatedQuestions[index] = {
+                question_text: card.querySelector('.question-input').value,
+                question_type: 'multiple_choice',
+                options: Array.from(card.querySelectorAll('.option-input')).map(i => i.value),
+                correct_answer: card.querySelector('.answer-input').value,
+                hint: card.querySelector('.hint-input').value,
+                explanation: card.querySelector('.explanation-input').value,
+                points: 1
+            };
+        });
+        alert('All changes saved!');
+    }
+
+    // Save Quiz
+    const saveBtn = document.getElementById('saveQuizBtn');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', async function() {
+            saveAndPublish(false);
+        });
+    }
+    
+    const publishBtn = document.getElementById('publishQuizBtn');
+    if (publishBtn) {
+        publishBtn.addEventListener('click', async function() {
+            saveAndPublish(true);
+        });
+    }
+    
+    async function saveAndPublish(publish) {
+        saveAllEdits();
+        const title = document.getElementById('quizTitle').value.trim();
+        if (!title) { alert('Enter title'); return; }
+        if (generatedQuestions.length === 0) { alert('Generate questions first'); return; }
+        
+        const formData = {
+            title: title,
+            subject_id: subjectSelect.value,
+            subject_name: subjectSelect.options[subjectSelect.selectedIndex].text,
+            grade: gradeSelect.value,
+            chapter_id: chapterSelect.value,
+            chapter_name: chapterSelect.options[chapterSelect.selectedIndex].text,
+            difficulty: document.getElementById('difficulty').value,
+            questions: generatedQuestions,
+            publish: publish
+        };
+        
+        try {
+            const response = await fetch('{% url "teacher:save_generated_content" %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(publish ? 'Quiz published successfully!' : 'Quiz saved as draft!');
+                window.location.href = '{% url "teacher:teacher_dashboard" %}';
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed: ' + error.message);
+        }
+    }
+    
+    function exportQuestions() {
+        saveAllEdits();
+        const blob = new Blob([JSON.stringify(generatedQuestions, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'questions.json';
+        a.click();
+    }
+});
+</script>
+{% endblock %}

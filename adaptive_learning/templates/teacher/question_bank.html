@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col"><h2>Question Bank</h2></div>
+        <div class="col-auto">
+            <a href="{% url 'teacher:create_question' %}" class="btn btn-primary">Add Question</a>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="subject" class="form-control">
+                        <option value="">All Subjects</option>
+                        {% for s in subjects %}<option value="{{ s }}" {% if selected_subject == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="class_level" class="form-control">
+                        <option value="">All Classes</option>
+                        {% for c in class_levels %}<option value="{{ c }}" {% if selected_class == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-secondary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Question</th>
+                                <th>Type</th>
+                                <th>Subject</th>
+                                <th>Class</th>
+                                <th>Difficulty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in questions %}
+                            <tr>
+                                <td>{{ q.question_text|truncatechars:50 }}</td>
+                                <td>{{ q.get_question_type_display }}</td>
+                                <td>{{ q.subject }}</td>
+                                <td>{{ q.class_level }}</td>
+                                <td>{{ q.get_difficulty_level_display }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">No questions found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

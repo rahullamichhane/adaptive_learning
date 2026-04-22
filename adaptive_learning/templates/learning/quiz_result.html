@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Results - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="result-header text-center mb-4">
+        <h2>Quiz Results</h2>
+        <h3>{{ quiz.title }}</h3>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <div class="score-circle mx-auto mb-3" style="width: 150px; height: 150px; border-radius: 50%; background: {% if attempt.is_passed %}linear-gradient(135deg, #28a745, #20c997){% else %}linear-gradient(135deg, #dc3545, #e74c3c){% endif %}; display: flex; align-items: center; justify-content: center;">
+                        <div style="text-align: center; color: white;">
+                            <div style="font-size: 2.5rem; font-weight: bold;">{{ attempt.percentage|floatformat:0 }}%</div>
+                        </div>
+                    </div>
+                    
+                    <h4 class="{% if attempt.is_passed %}text-success{% else %}text-danger{% endif %}">
+                        {% if attempt.is_passed %}Congratulations! You Passed!{% else %}Keep Trying! You didn't pass{% endif %}
+                    </h4>
+                    
+                    <div class="row mt-4">
+                        <div class="col-6">
+                            <p><strong>Score:</strong> {{ attempt.score }} points</p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong>Passing Score:</strong> {{ quiz.passing_score }}%</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{% url 'learning:available_quizzes' %}" class="btn btn-primary">Take Another Quiz</a>
+                        <a href="{% url 'dashboard:student' %}" class="btn btn-secondary">Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h4>Review Your Answers</h4>
+                </div>
+                <div class="card-body">
+                    {% for result in results %}
+                    <div class="review-item mb-3 pb-3 border-bottom">
+                        <p><strong>Question {{ forloop.counter }}:</strong> {{ result.question.text }}</p>
+                        <p>Your Answer: 
+                            <span class="{% if result.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                {{ result.user_answer|default:"No answer" }}
+                            </span>
+                        </p>
+                        {% if not result.is_correct %}
+                        <p>Correct Answer: <span class="text-success">{{ result.correct_answer }}</span></p>
+                        {% endif %}
+                        {% if result.question.explanation %}
+                        <p class="text-muted"><em>Explanation: {{ result.question.explanation }}</em></p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

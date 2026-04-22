@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}ML Training - AI Content Generator{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">🤖 ML Training - AI Content Generator</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Your Content Data</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Quizzes:</span>
+                        <strong>{{ quizzes_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Questions:</span>
+                        <strong>{{ questions_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Games:</span>
+                        <strong>{{ games_count }}</strong>
+                    </div>
+                    <hr>
+                    <p class="text-muted small">Train the AI model using your existing quizzes, questions, and games to generate better content.</p>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Train AI Model</h5>
+                </div>
+                <div class="card-body">
+                    <p>Click the button below to train the AI model from your content. The model will learn from:</p>
+                    <ul>
+                        <li>Quiz difficulty patterns</li>
+                        <li>Question types distribution</li>
+                        <li>Student performance data</li>
+                    </ul>
+                    <button class="btn btn-success w-100" id="trainBtn">
+                        <span id="trainBtnText">Train Model</span>
+                        <span id="trainBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    </button>
+                    <div id="trainingResult" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Model Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-success" id="difficultyModelStatus">
+                                        {% if training_stats.models_loaded.difficulty_model %}✓{% else %}✗{% endif %}
+                                    </h3>
+                                    <p class="mb-0">Difficulty Model</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-success" id="questionTypeModelStatus">
+                                        {% if training_stats.models_loaded.question_type_model %}✓{% else %}✗{% endif %}
+                                    </h3>
+                                    <p class="mb-0">Question Type Model</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h3 class="text-success" id="performanceModelStatus">
+                                        {% if training_stats.models_loaded.performance_model %}✓{% else %}✗{% endif %}
+                                    </h3>
+                                    <p class="mb-0">Performance Model</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if training_stats.training_info %}
+                    <div class="mt-4">
+                        <h6>Last Training Info:</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Last Trained:</td>
+                                <td>{{ training_stats.training_info.last_trained }}</td>
+                            </tr>
+                            <tr>
+                                <td>Total Quizzes Used:</td>
+                                <td>{{ training_stats.training_info.total_quizzes }}</td>
+                            </tr>
+                            <tr>
+                                <td>Total Questions Used:</td>
+                                <td>{{ training_stats.training_info.total_questions }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li><strong>Create Content:</strong> Create quizzes and games manually with questions</li>
+                        <li><strong>Students Take Content:</strong> Students attempt your quizzes/games</li>
+                        <li><strong>Train Model:</strong> Click "Train Model" to learn from the data</li>
+                        <li><strong>AI Generation:</strong> Use AI Generate to create new content based on learned patterns</li>
+                    </ol>
+                    <p class="text-muted">The more content and student attempts you have, the better the AI generates questions!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trainBtn = document.getElementById('trainBtn');
+    const trainBtnText = document.getElementById('trainBtnText');
+    const trainBtnSpinner = document.getElementById('trainBtnSpinner');
+    const trainingResult = document.getElementById('trainingResult');
+    
+    trainBtn.addEventListener('click', async function() {
+        trainBtn.disabled = true;
+        trainBtnText.textContent = 'Training...';
+        trainBtnSpinner.classList.remove('d-none');
+        trainingResult.innerHTML = '';
+        
+        try {
+            const response = await fetch('{% url "teacher:train_models_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                let html = '<div class="alert alert-success">';
+                html += '<strong>Training Complete!</strong><br>';
+                html += 'Total Quizzes: ' + data.total_quizzes + '<br>';
+                html += 'Total Questions: ' + data.total_questions + '<br>';
+                
+                if (data.difficulty_model && data.difficulty_model.success) {
+                    html += '<br>Difficulty Model: Trained (Accuracy: ' + 
+                            (data.difficulty_model.accuracy * 100).toFixed(1) + '%)';
+                }
+                
+                if (data.question_type_model && data.question_type_model.success) {
+                    html += '<br>Question Type Model: Trained';
+                }
+                
+                html += '</div>';
+                trainingResult.innerHTML = html;
+                
+                // Refresh page to show updated status
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                trainingResult.innerHTML = '<div class="alert alert-danger">Error: ' + data.error + '</div>';
+            }
+        } catch (error) {
+            trainingResult.innerHTML = '<div class="alert alert-danger">Failed to train: ' + error.message + '</div>';
+        }
+        
+        trainBtn.disabled = false;
+        trainBtnText.textContent = 'Train Model';
+        trainBtnSpinner.classList.add('d-none');
+    });
+});
+</script>
+{% endblock %}

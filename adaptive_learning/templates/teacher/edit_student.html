@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Edit Student: {{ student.username }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" value="{{ student.username }}" disabled>
+                                <small class="text-muted">Username cannot be changed</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ student.email }}" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ student.first_name }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ student.last_name }}" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Class Level</label>
+                            <select name="class_level" class="form-select" required>
+                                <option value="">Select Class</option>
+                                <option value="1" {% if student.student_profile.class_level == '1' %}selected{% endif %}>Class 1</option>
+                                <option value="2" {% if student.student_profile.class_level == '2' %}selected{% endif %}>Class 2</option>
+                                <option value="3" {% if student.student_profile.class_level == '3' %}selected{% endif %}>Class 3</option>
+                                <option value="4" {% if student.student_profile.class_level == '4' %}selected{% endif %}>Class 4</option>
+                                <option value="5" {% if student.student_profile.class_level == '5' %}selected{% endif %}>Class 5</option>
+                                <option value="6" {% if student.student_profile.class_level == '6' %}selected{% endif %}>Class 6</option>
+                                <option value="7" {% if student.student_profile.class_level == '7' %}selected{% endif %}>Class 7</option>
+                                <option value="8" {% if student.student_profile.class_level == '8' %}selected{% endif %}>Class 8</option>
+                                <option value="9" {% if student.student_profile.class_level == '9' %}selected{% endif %}>Class 9</option>
+                                <option value="10" {% if student.student_profile.class_level == '10' %}selected{% endif %}>Class 10</option>
+                            </select>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{% url 'teacher:student_detail' student.id %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% load static %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+            {% if mode == 'quick' %}Quick Input Mode
+            {% elif mode == 'content' %}Content Input Mode
+            {% elif mode == 'pdf' %}PDF Upload Mode{% endif %}
+        </h5>
+    </div>
+    <div class="card-body">
+        <form id="generateForm">
+            <input type="hidden" name="input_mode" value="{{ mode }}">
+            
+            <div class="mb-3">
+                <label class="form-label">Title *</label>
+                <input type="text" name="title" id="quizTitle" class="form-control" placeholder="Enter quiz title" required>
+            </div>
+            
+            {% if mode == 'quick' %}
+            <!-- QUICK INPUT MODE - Required: Grade, Subject, Chapter, Topic -->
+            <div class="mb-3">
+                <label class="form-label">Grade/Class *</label>
+                <select name="grade" id="gradeSelect" class="form-select" required>
+                    <option value="">Select Grade</option>
+                    {% for grade in grades %}
+                    <option value="{{ grade }}">Grade {{ grade }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Subject *</label>
+                <select name="subject" id="subjectSelect" class="form-select" required>
+                    <option value="">Select Subject</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}">{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Chapter *</label>
+                <select name="chapter" id="chapterSelect" class="form-select" required>
+                    <option value="">Select Chapter</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Topic *</label>
+                <select name="topic" id="topicSelect" class="form-select" required>
+                    <option value="">Select Topic</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Topic Description *</label>
+                <textarea name="topic_description" id="topicDescription" class="form-control" rows="3" placeholder="Brief description of the topic" required></textarea>
+            </div>
+            
+            {% elif mode == 'content' %}
+            <!-- CONTENT INPUT MODE -->
+            <div class="mb-3">
+                <label class="form-label">Grade/Class *</label>
+                <select name="grade" id="gradeSelect" class="form-select" required>
+                    <option value="">Select Grade</option>
+                    {% for grade in grades %}
+                    <option value="{{ grade }}">Grade {{ grade }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Lesson Content *</label>
+                <textarea name="lesson_content" id="lessonContent" class="form-control" rows="6" placeholder="Paste lesson content here" required></textarea>
+                <small class="text-muted">Paste text content, and the system will generate questions based on this content.</small>
+            </div>
+            
+            {% elif mode == 'pdf' %}
+            <!-- PDF UPLOAD MODE -->
+            <div class="mb-3">
+                <label class="form-label">Grade/Class *</label>
+                <select name="grade" id="gradeSelect" class="form-select" required>
+                    <option value="">Select Grade</option>
+                    {% for grade in grades %}
+                    <option value="{{ grade }}">Grade {{ grade }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Subject *</label>
+                <select name="subject" id="subjectSelect" class="form-select" required>
+                    <option value="">Select Subject</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}">{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Upload PDF *</label>
+                <input type="file" name="pdf_file" id="pdfFile" class="form-control" accept=".pdf" required>
+                <small class="text-muted">Upload PDF. Text will be extracted and questions generated.</small>
+            </div>
+            {% endif %}
+            
+            <div class="mb-3">
+                <label class="form-label">Difficulty</label>
+                <select name="difficulty" id="difficulty" class="form-select">
+                    <option value="1">Easy</option>
+                    <option value="2" selected>Medium</option>
+                    <option value="3">Hard</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Number of Questions</label>
+                <input type="number" name="question_count" id="questionCount" class="form-control" value="20" min="1" max="50">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Question Type</label>
+                <select name="question_type" id="questionType" class="form-select">
+                    <option value="multiple_choice">Multiple Choice</option>
+                    <option value="true_false">True/False</option>
+                    <option value="short_answer">Short Answer</option>
+                    <option value="fill_blank">Fill in the Blank</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="includeHints" checked>
+                    <label class="form-check-label" for="includeHints">Include Hints</label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="includeExplanations" checked>
+                    <label class="form-check-label" for="includeExplanations">Include Explanations</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100" id="generateBtn">
+                <span id="generateBtnText">Generate Questions</span>
+                <span id="generateBtnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+            </button>
+        </form>
+    </div>
+</div>

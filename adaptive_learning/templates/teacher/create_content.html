@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Create Quiz{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+                    <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/>
+                    <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v3a.5.5 0 0 0 .5.5h3v8.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5h5z"/>
+                </svg>
+                Create New Quiz
+            </h2>
+            <p class="text-muted">Create a quiz for your students</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" id="contentForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="content_type" value="quiz">
+                        
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Quiz Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control form-control-lg" placeholder="Enter a descriptive title for your quiz" required>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Brief description of what this quiz covers"></textarea>
+                        </div>
+                        
+                        <!-- Subject & Grade -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                                <select name="subject" id="subjectSelect" class="form-select form-select-lg" required>
+                                    <option value="">Select Subject</option>
+                                    {% for subject in subjects %}
+                                    <option value="{{ subject.id }}">{{ subject.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Grade/Class</label>
+                                <select name="grade" id="gradeSelect" class="form-select form-select-lg">
+                                    <option value="">Select Grade</option>
+                                    {% for grade in grades %}
+                                    <option value="{{ grade.level }}">{{ grade.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Chapter & Topic -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Chapter</label>
+                                <input type="text" name="chapter_name" id="chapterInput" class="form-control" placeholder="e.g., Chapter 1: Introduction">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Topic</label>
+                                <input type="text" name="topic_name" id="topicInput" class="form-control" placeholder="e.g., Basic Concepts">
+                            </div>
+                        </div>
+                        
+                        <!-- Quiz Settings -->
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Time Limit (minutes)</label>
+                                        <div class="input-group">
+                                            <input type="number" name="time_limit" class="form-control" value="30" min="5" max="120">
+                                            <span class="input-group-text bg-white">min</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Passing Score</label>
+                                        <div class="input-group">
+                                            <input type="number" name="passing_score" class="form-control" value="60" min="0" max="100">
+                                            <span class="input-group-text bg-white">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Difficulty</label>
+                                        <select name="difficulty_level" class="form-select">
+                                            <option value="1">Easy</option>
+                                            <option value="2" selected>Medium</option>
+                                            <option value="3">Hard</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+                                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                                </svg>
+                                Create Quiz
+                            </button>
+                            <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-primary text-white border-0">
+                    <h5 class="mb-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+                            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1.004-.692a1 1 0 0 1-.546-1.305l.846-3.556a1 1 0 0 1 .546-.805h2.214a1 1 0 0 1 .546.805l.846 3.556A1 1 0 0 1 9.996 13H8.004z"/>
+                        </svg>
+                        Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-2"><span class="text-success">✓</span> Use clear, specific titles</li>
+                        <li class="mb-2"><span class="text-success">✓</span> Add 5-20 questions per quiz</li>
+                        <li class="mb-2"><span class="text-success">✓</span> Include explanation for answers</li>
+                        <li class="mb-0"><span class="text-success">✓</span> Set appropriate time limits</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white border-0">
+                    <h5 class="mb-0">After Creating</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">Once created, you can:</p>
+                    <ul class="list-unstyled mb-0 small text-muted">
+                        <li class="mb-1">• Add questions</li>
+                        <li class="mb-1">• Set correct answers</li>
+                        <li class="mb-1">• Add explanations</li>
+                        <li>• Publish or save as draft</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

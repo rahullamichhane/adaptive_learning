@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+
+<style>
+.teacher-info-card {
+    border-radius: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+.subject-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+</style>
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div></div>
+    <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+        <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+        <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>
+      </svg>
+      Teacher Tools
+    </a>
+  </div>
+  
+  <div class="teacher-info-card text-white p-4 mb-4">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h2 class="mb-1">Teacher Dashboard</h2>
+        <p class="mb-0 opacity-75">Welcome back, {{ request.user.get_full_name|default:request.user.username }}!</p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <p class="mb-1"><strong>Main Subject:</strong> {{ teacher_profile.subject_specialization|default:"Not assigned" }}</p>
+        <p class="mb-0"><strong>Subjects Taught:</strong></p>
+        <div class="mt-2">
+          {% if teacher_profile.subjects.exists %}
+            {% for subject in teacher_profile.subjects.all %}
+            <span class="subject-badge me-1 mb-1">{{ subject.name }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="opacity-75">No subjects assigned</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row mb-4">
+    <div class="col-md-4"><div class="card text-white bg-info"><div class="card-body"><h5>My Students</h5><h2>{{ total_students }}</h2></div></div></div>
+    <div class="col-md-4"><div class="card text-white bg-warning"><div class="card-body"><h5>Pending Reports</h5><h2>{{ pending_reports }}</h2></div></div></div>
+    <div class="col-md-4"><div class="card text-white bg-success"><div class="card-body"><h5>My Quizzes</h5><h2>{{ quizzes|length }}</h2></div></div></div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white"><h5 class="mb-0">Create Content</h5></div>
+        <div class="card-body text-center">
+          <p>Create quizzes and games for your students.</p>
+          <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a href="{% url 'teacher:create_content' %}?type=quiz" class="btn btn-primary">Quiz</a>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#gamesModal">Games</button>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#exerciseModal">Exercise</button>
+            <a href="{% url 'teacher:generate_content' %}" class="btn btn-success">🤖 AI Generate</a>
+            <a href="{% url 'teacher:ml_training' %}" class="btn btn-outline-success">Train AI</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-info text-white"><h5 class="mb-0">Manage Students</h5></div>
+        <div class="card-body text-center">
+          <p>View and manage your students' progress.</p>
+          <a href="{% url 'learning:my_students' %}" class="btn btn-info">View Students</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header"><h5>Student Weaknesses</h5></div>
+        <div class="card-body">
+          {% for sw in student_weaknesses %}
+          <div class="mb-2">
+            <strong>{{ sw.student_name }}</strong> (Score: {{ sw.performance_score|floatformat:1 }}%)
+            <ul class="small mb-1">
+              {% for topic, count in sw.weaknesses.items %}
+              <li>{{ topic }}: {{ count }} weak area(s)</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% empty %}<p class="text-muted">No weakness data yet.</p>{% endfor %}
+        </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header"><h5>Recent Quiz Attempts</h5></div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Student</th><th>Quiz</th><th>Completed</th></tr></thead>
+            <tbody>
+              {% for attempt in recent_attempts %}
+              <tr>
+                <td>{{ attempt.student.get_full_name }}</td>
+                <td>{{ attempt.quiz.title }}</td>
+                <td>{{ attempt.completed_at|date:"M d, Y" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="3" class="text-center">No attempts yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header"><h5>My Quizzes</h5></div>
+        <div class="card-body">
+          <ul class="list-group">
+            {% for quiz in quizzes|slice:":3" %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ quiz.title }}</strong>
+                <br><small class="text-muted">{% if quiz.subject %}{{ quiz.subject }}{% elif quiz.subject_obj %}{{ quiz.subject_obj.name }}{% else %}No subject{% endif %} - {% if quiz.class_level %}{{ quiz.class_level }}{% else %}No class{% endif %}</small>
+              </div>
+              <span class="badge bg-primary">{{ quiz.created_at|date:"M d" }}</span>
+            </li>
+            {% empty %}<li class="list-group-item">No quizzes yet.</li>{% endfor %}
+          </ul>
+          <a href="{% url 'teacher:manage_quizzes' %}" class="btn btn-sm btn-outline-primary mt-2">Manage Quizzes</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Games Coming Soon Modal -->
+<div class="modal fade" id="gamesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header border-0" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); border-radius: 20px 20px 0 0; padding: 25px;">
+        <h5 class="modal-title text-white fw-bold fs-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+            <path d="M6 1v3H1V2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3h3V2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V1h3zm1 0h3v3h-2v2h-1V2H7v3H6V1z"/>
+            <path d="M0 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3.5l-2.665-4H2a2 2 0 0 1-2-2V5z"/>
+          </svg>
+          Games
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-5 px-4">
+        <div class="mb-4">
+          <span class="badge" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); padding: 15px 25px; font-size: 1.2rem; border-radius: 50px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+              <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.697 10.75l.204.204a.75.75 0 0 0 1.06-.002l2.516-2.558a.235.235 0 0 0 .02-.022z"/>
+            </svg>
+            Coming Soon
+          </span>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">Exciting Games Coming!</h4>
+        <p class="text-muted mb-0">We're working on fun educational games<br>to make learning more engaging.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-lg px-4" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: none; color: white; border-radius: 25px;" data-bs-dismiss="modal">
+          Got it! ✓
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Coming Soon Modal -->
+<div class="modal fade" id="exerciseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header border-0" style="background: linear-gradient(135deg, #f59e0b, #3b82f6); border-radius: 20px 20px 0 0; padding: 25px;">
+        <h5 class="modal-title text-white fw-bold fs-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+            <path d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/>
+          </svg>
+          Exercise
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-5 px-4">
+        <div class="mb-4">
+          <span class="badge" style="background: linear-gradient(135deg, #8b5cf6, #3b82f6); padding: 15px 25px; font-size: 1.2rem; border-radius: 50px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+              <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.697 10.75l.204.204a.75.75 0 0 0 1.06-.002l2.516-2.558a.235.235 0 0 0 .02-.022z"/>
+            </svg>
+            Coming Soon
+          </span>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">Practice Exercises Coming!</h4>
+        <p class="text-muted mb-0">We're building interactive exercises<br>to help students practice more.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-lg px-4" style="background: linear-gradient(135deg, #f59e0b, #3b82f6); border: none; color: white; border-radius: 25px;" data-bs-dismiss="modal">
+          Got it! ✓
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

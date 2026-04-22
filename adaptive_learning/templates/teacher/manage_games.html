@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Manage Games{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Manage My Games</h2>
+            <div>
+                <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='/teacher/create/?type=game'">+ Create New Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Game Type</label>
+                    <select name="subject" class="form-select">
+                        <option value="">All Types</option>
+                        {% for game_type in game_types %}
+                        <option value="{{ game_type }}" {% if subject_filter == game_type %}selected{% endif %}>{{ game_type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Class Level</label>
+                    <select name="class_level" class="form-select">
+                        <option value="">All Classes</option>
+                        {% for class in class_levels %}
+                        <option value="{{ class }}" {% if class_filter == class %}selected{% endif %}>{{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary me-2">Filter</button>
+                    <a href="{% url 'teacher:manage_games' %}" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Game List -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Your Games ({{ games.count }})</h5>
+        </div>
+        <div class="card-body">
+            {% if games %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for game in games %}
+                        <tr>
+                            <td>
+                                <strong>{{ game.title }}</strong>
+                                {% if game.description %}
+                                <br><small class="text-muted">{{ game.description|truncatewords:2 }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ game.game_type }}</td>
+                            <td>{{ game.class_level }}</td>
+                            <td>
+                                {% if game.is_active %}
+                                <span class="badge bg-success">Published</span>
+                                {% else %}
+                                <span class="badge bg-warning">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ game.created_at|date:"M d, Y" }}</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted">No games found.</p>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='/teacher/create/?type=game'">Create Your First Game</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

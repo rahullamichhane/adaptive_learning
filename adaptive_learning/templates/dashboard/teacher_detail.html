@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Details - {{ teacher.username }}{% endblock %}
+{% block content %}
+
+<style>
+.dashboard-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+.table-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.bg-gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Teacher Details: {{ teacher.get_full_name }}</h2>
+        <a href="{% url 'dashboard:supervisor' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Teacher Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card dashboard-card text-white bg-gradient-primary">
+                <div class="card-body">
+                    <h5>Username</h5>
+                    <h3>{{ teacher.username }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card text-white bg-gradient-success">
+                <div class="card-body">
+                    <h5>Email</h5>
+                    <h3>{{ teacher.email|default:"N/A" }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-card text-white bg-gradient-info">
+                <div class="card-body">
+                    <h5>Status</h5>
+                    <h3>
+                        {% if teacher.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Profile Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Subject Specialization:</strong> {{ teacher_profile.subject_specialization|default:"N/A" }}</p>
+                            <p><strong>Qualification:</strong> {{ teacher_profile.qualification|default:"N/A" }}</p>
+                            <p><strong>Workload Hours:</strong> {{ teacher_profile.workload_hours|default:0 }} / {{ teacher_profile.max_workload_hours }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Classes Assigned:</strong> 
+                                {% if classes %}
+                                    {% for cls in classes %}
+                                    <span class="badge bg-warning text-dark me-1">{{ cls }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    None
+                                {% endif %}
+                            </p>
+                            <p><strong>Profile Created:</strong> {{ teacher_profile.created_at|date:"M d, Y" }}</p>
+                            <p><strong>Account Verified:</strong> 
+                                {% if teacher.is_verified %}
+                                <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>First Name:</strong> {{ teacher.first_name|default:"N/A" }}</p>
+                            <p><strong>Last Name:</strong> {{ teacher.last_name|default:"N/A" }}</p>
+                            <p><strong>Date Joined:</strong> {{ teacher.date_joined|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>Subjects Taught:</strong></p>
+                            {% if subjects %}
+                                {% for subject in subjects %}
+                                <span class="badge bg-info me-2 mb-2">{{ subject }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No subjects assigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workload Stats -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Workload (Last 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4>{{ workload.total_hours|default:0|floatformat:1 }}</h4>
+                            <p class="text-muted mb-0">Total Hours</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ workload.total_quizzes|default:0 }}</h4>
+                            <p class="text-muted mb-0">Quizzes Created</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ workload.total_games|default:0 }}</h4>
+                            <p class="text-muted mb-0">Games Created</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4>{{ workload.avg_engagement|default:0|floatformat:1 }}%</h4>
+                            <p class="text-muted mb-0">Avg Engagement</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quizzes Created -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Quizzes Created</h5>
+                    <span class="badge bg-light text-success">{{ quizzes|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Subject</th>
+                                    <th>Class</th>
+                                    <th>Difficulty</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quiz in quizzes %}
+                                <tr>
+                                    <td><strong>{{ quiz.title }}</strong></td>
+                                    <td>{{ quiz.subject|default:"N/A" }}</td>
+                                    <td>{{ quiz.class_level|default:"N/A" }}</td>
+                                    <td>{{ quiz.difficulty_level }}</td>
+                                    <td>{{ quiz.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No quizzes created yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Games Created -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Games Created</h5>
+                    <span class="badge bg-light text-warning">{{ games|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Class</th>
+                                    <th>Difficulty</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for game in games %}
+                                <tr>
+                                    <td><strong>{{ game.title }}</strong></td>
+                                    <td><span class="badge bg-info">{{ game.get_game_type_display }}</span></td>
+                                    <td>{{ game.class_level|default:"N/A" }}</td>
+                                    <td>{{ game.difficulty_level }}</td>
+                                    <td>{{ game.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No games created yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Sent -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card table-card">
+                <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Reports Sent</h5>
+                    <span class="badge bg-light text-danger">{{ reports_sent|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Recipient</th>
+                                    <th>Student</th>
+                                    <th>Sent Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports_sent %}
+                                <tr>
+                                    <td><strong>{{ report.title }}</strong></td>
+                                    <td><span class="badge bg-secondary">{{ report.get_report_type_display }}</span></td>
+                                    <td>{{ report.recipient.username }}</td>
+                                    <td>{{ report.student.username|default:"N/A" }}</td>
+                                    <td>{{ report.sent_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No reports sent yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

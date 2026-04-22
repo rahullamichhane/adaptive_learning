@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} - Quiz Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>{{ quiz.title }}</h2>
+            <div class="d-flex gap-2">
+                <span class="badge bg-primary">{{ quiz.subject }}</span>
+                <span class="badge bg-secondary">{{ quiz.class_level }}</span>
+                <span class="badge bg-warning">Difficulty: {{ quiz.difficulty_level }}</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'learning:add_questions' quiz.id %}" class="btn btn-success">Add Questions</a>
+            <a href="{% url 'learning:edit_quiz' quiz.id %}" class="btn btn-warning">Edit Quiz</a>
+            <a href="{% url 'learning:quiz_attempts' quiz.id %}" class="btn btn-info">View Attempts</a>
+            <a href="{% url 'learning:delete_quiz' quiz.id %}" class="btn btn-danger">Delete</a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Description:</strong> {{ quiz.description }}</p>
+            <div class="row">
+                <div class="col-md-3">
+                    <p><strong>Time Limit:</strong> {{ quiz.time_limit }} minutes</p>
+                </div>
+                <div class="col-md-3">
+                    <p><strong>Passing Score:</strong> {{ quiz.passing_score }}%</p>
+                </div>
+                <div class="col-md-3">
+                    <p><strong>Questions:</strong> {{ questions.count }}</p>
+                </div>
+                <div class="col-md-3">
+                    <p><strong>Status:</strong> {% if quiz.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Questions ({{ questions.count }})</h4>
+    <div class="row">
+        {% for question in questions %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <span class="badge bg-secondary">Q{{ forloop.counter }}</span>
+                    <p class="mt-2"><strong>{{ question.text }}</strong></p>
+                    <div class="small">
+                        <p class="mb-1"><strong>Options:</strong></p>
+                        <ul class="mb-1">
+                            {% for option in question.options %}
+                            <li>{{ option }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <span class="badge bg-success">Correct: {{ question.correct_answer }}</span>
+                    <span class="badge bg-info">{{ question.points }} point(s)</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                No questions yet. <a href="{% url 'learning:add_questions' quiz.id %}">Add questions now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

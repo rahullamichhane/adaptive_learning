@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}My Quizzes - Adaptive Learning{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Quizzes</h2>
+        <a href="{% url 'teacher:create_content' %}?type=quiz" class="btn btn-primary">Create New Quiz</a>
+        <a href="/teacher/quizzes/" class="btn btn-outline-primary">Manage Quizzes</a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Subject</label>
+                    <select name="subject" class="form-select">
+                        <option value="">All Subjects</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject }}" {% if selected_subject == subject %}selected{% endif %}>{{ subject }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Class</label>
+                    <select name="class_level" class="form-select">
+                        <option value="">All Classes</option>
+                        {% for class in classes %}
+                        <option value="{{ class }}" {% if selected_class == class %}selected{% endif %}>{{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary w-100">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quiz List -->
+    <div class="row">
+        {% for quiz in quizzes %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="badge bg-primary">{{ quiz.subject }}</span>
+                    <span class="badge bg-secondary">{{ quiz.class_level }}</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ quiz.title }}</h5>
+                    <p class="card-text text-muted">{{ quiz.description|truncatewords:20 }}</p>
+                    <div class="d-flex gap-3">
+                        <span class="text-muted">
+                            <strong>{{ quiz.questions.count }}</strong> questions
+                        </span>
+                        <span class="text-muted">
+                            <strong>{{ quiz.difficulty_level }}</strong> difficulty
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'learning:quiz_detail' quiz.id %}" class="btn btn-sm btn-info">View</a>
+                        <a href="{% url 'learning:add_questions' quiz.id %}" class="btn btn-sm btn-success">Add Questions</a>
+                        <a href="{% url 'learning:edit_quiz' quiz.id %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'learning:delete_quiz' quiz.id %}" class="btn btn-sm btn-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No quizzes found. <a href="{% url 'learning:create_quiz' %}">Create your first quiz</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

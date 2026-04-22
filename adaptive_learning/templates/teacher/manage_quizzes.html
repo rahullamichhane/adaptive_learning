@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Manage Quizzes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Manage My Quizzes</h2>
+            <div>
+                <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='/teacher/create/?type=quiz'">+ Create New Quiz</button>
+                <a href="/learning/quizzes/" class="btn btn-outline-primary">Quiz List</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Subject</label>
+                    <select name="subject" class="form-select">
+                        <option value="">All Subjects</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject }}" {% if subject_filter == subject %}selected{% endif %}>{{ subject }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Class Level</label>
+                    <select name="class_level" class="form-select">
+                        <option value="">All Classes</option>
+                        {% for class in class_levels %}
+                        <option value="{{ class }}" {% if class_filter == class %}selected{% endif %}>{{ class }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All</option>
+                        <option value="published" {% if status_filter == 'published' %}selected{% endif %}>Published</option>
+                        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary me-2">Filter</button>
+                    <a href="{% url 'teacher:manage_quizzes' %}" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quiz List -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Your Quizzes ({{ quizzes.count }})</h5>
+        </div>
+        <div class="card-body">
+            {% if quizzes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for quiz in quizzes %}
+                        <tr>
+                            <td>
+                                <strong>{{ quiz.title }}</strong>
+                                {% if quiz.description %}
+                                <br><small class="text-muted">{{ quiz.description|truncatewords:2 }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{% if quiz.subject_obj %}{{ quiz.subject_obj.name }}{% else %}{{ quiz.subject }}{% endif %}</td>
+                            <td>{{ quiz.class_level }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ quiz.questions.count }}</span>
+                            </td>
+                            <td>
+                                {% if quiz.is_active %}
+                                <span class="badge bg-success">Published</span>
+                                {% else %}
+                                <span class="badge bg-warning">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ quiz.created_at|date:"M d, Y" }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'teacher:add_questions' quiz.id %}" class="btn btn-sm btn-outline-primary" title="Manage Questions">
+                                        Questions
+                                    </a>
+                                    <a href="{% url 'teacher:edit_quiz' quiz.id %}" class="btn btn-sm btn-outline-secondary" title="Edit Quiz">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'teacher:toggle_quiz_status' quiz.id %}" class="btn btn-sm {% if quiz.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" title="{% if quiz.is_active %}Unpublish{% else %}Publish{% endif %}">
+                                        {% if quiz.is_active %}Unpublish{% else %}Publish{% endif %}
+                                    </a>
+                                    <form method="post" action="{% url 'teacher:delete_quiz' quiz.id %}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this quiz?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted">No quizzes found.</p>
+                <button type="button" class="btn btn-primary" onclick="window.location.href='/teacher/create/?type=quiz'">Create Your First Quiz</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

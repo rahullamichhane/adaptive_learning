@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Take Quiz - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="quiz-header mb-4">
+        <h2>{{ quiz.title }}</h2>
+        <p class="text-muted">
+            <span class="me-3">Questions: {{ questions.count }}</span>
+            <span class="me-3">Time Limit: {{ quiz.time_limit }} minutes</span>
+            <span>Passing Score: {{ quiz.passing_score }}%</span>
+        </p>
+    </div>
+    
+    {% if existing_attempt %}
+    <div class="alert alert-warning">
+        <h4>You have already completed this quiz!</h4>
+        <p>Your previous score: {{ existing_attempt.percentage|floatformat:1 }}%</p>
+        <a href="{% url 'learning:quiz_result' existing_attempt.id %}" class="btn btn-primary">View Results</a>
+        <form method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Retake Quiz</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <form method="post" id="quiz-form">
+        {% csrf_token %}
+        
+        <div class="questions-container">
+            {% for question in questions %}
+            <div class="question-card mb-4 p-4 bg-light rounded">
+                <h4 class="mb-3">Question {{ forloop.counter }}</h4>
+                <p class="fs-5 mb-3">{{ question.text }}</p>
+                
+                {% if question.question_type == 'multiple_choice' %}
+                <div class="options-list">
+                    {% for option in question.options %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="question_{{ question.id }}" 
+                               id="q{{ question.id }}_opt{{ forloop.counter }}" value="{{ option }}" required>
+                        <label class="form-check-label" for="q{{ question.id }}_opt{{ forloop.counter }}">
+                            {{ option }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% elif question.question_type == 'true_false' %}
+                <div class="options-list">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="question_{{ question.id }}" 
+                               id="q{{ question.id }}_true" value="True" required>
+                        <label class="form-check-label" for="q{{ question.id }}_true">True</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="question_{{ question.id }}" 
+                               id="q{{ question.id }}_false" value="False">
+                        <label class="form-check-label" for="q{{ question.id }}_false">False</label>
+                    </div>
+                </div>
+                {% else %}
+                <input type="text" class="form-control" name="question_{{ question.id }}" 
+                       placeholder="Enter your answer" required>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mb-4">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Quiz</button>
+            <a href="{% url 'learning:available_quizzes' %}" class="btn btn-secondary btn-lg">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

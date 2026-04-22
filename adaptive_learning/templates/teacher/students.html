@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Students by Class</h2>
+        <a href="{% url 'teacher:teacher_dashboard' %}" class="btn btn-outline-secondary">← Back to Dashboard</a>
+    </div>
+    
+    <!-- Search Section - Top -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-center">
+                <div class="col-md-10">
+                    <label class="form-label">Search by Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text">Search</span>
+                        <input type="text" name="search" class="form-control" placeholder="Enter username..." value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+            {% if search_query %}
+            <div class="mt-2">
+                <a href="{% url 'teacher:students' %}" class="btn btn-sm btn-outline-secondary">Clear Search</a>
+                <span class="ms-2 text-muted">Showing results for: <strong>"{{ search_query }}"</strong></span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Students Table - Bottom -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Students List</h5>
+                </div>
+                <div class="card-body">
+                    {% if students_by_class and not selected_class %}
+                    <!-- Show students grouped by class -->
+                    {% for class_num, class_students in students_by_class.items %}
+                    <div class="mb-4">
+                        <h6 class="text-primary border-bottom pb-2 mb-3">
+                            Class {{ class_num }} <span class="badge bg-secondary">{{ class_students|length }} students</span>
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Class Level</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sd in class_students %}
+                                    <tr>
+                                        <td><strong>{{ sd.user.username }}</strong></td>
+                                        <td>{{ sd.user.first_name|default:"-" }} {{ sd.user.last_name|default:"-" }}</td>
+                                        <td>{{ sd.user.email|default:"-" }}</td>
+                                        <td>
+                                            <span class="badge bg-info">{{ sd.class_level|default:"-" }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'teacher:student_detail' sd.user.id %}" class="btn btn-sm btn-primary" title="View Details">Details</a>
+                                                <a href="{% url 'teacher:edit_student' sd.user.id %}" class="btn btn-sm btn-warning" title="Edit Student">Edit</a>
+                                                <a href="{% url 'teacher:weak_area_detail' sd.user.id %}" class="btn btn-sm btn-danger" title="Weak Areas">Weak Areas</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <!-- Show all students or filtered -->
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Class Level</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sd in student_data %}
+                                <tr>
+                                    <td><strong>{{ sd.user.username }}</strong></td>
+                                    <td>{{ sd.user.first_name|default:"-" }} {{ sd.user.last_name|default:"-" }}</td>
+                                    <td>{{ sd.user.email|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ sd.class_level|default:"-" }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'teacher:student_detail' sd.user.id %}" class="btn btn-sm btn-primary" title="View Details">Details</a>
+                                            <a href="{% url 'teacher:edit_student' sd.user.id %}" class="btn btn-sm btn-warning" title="Edit Student">Edit</a>
+                                            <a href="{% url 'teacher:weak_area_detail' sd.user.id %}" class="btn btn-sm btn-danger" title="Weak Areas">Weak Areas</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <p class="text-muted mb-0">No students found.</p>
+                                        {% if search_query %}
+                                        <a href="{% url 'teacher:students' %}" class="btn btn-link">Clear search</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}lock %}

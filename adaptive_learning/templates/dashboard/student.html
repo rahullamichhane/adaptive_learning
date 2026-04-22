@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Welcome, {{ request.user.get_full_name }}!</h2>
+  
+  <div class="row mb-4">
+    <div class="col-md-3"><div class="card text-white bg-primary"><div class="card-body"><h5>Avg Score</h5><h2>{{ avg_score|floatformat:1 }}%</h2></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-success"><div class="card-body"><h5>Quizzes Taken</h5><h2>{{ total_quizzes }}</h2></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-info"><div class="card-body"><h5>Passed</h5><h2>{{ passed_quizzes }}</h2></div></div></div>
+    <div class="col-md-3"><div class="card text-white bg-warning"><div class="card-body"><h5>Learning Streak</h5><h2>{{ streak }} days</h2></div></div></div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white"><h5 class="mb-0">Take a Quiz</h5></div>
+        <div class="card-body text-center">
+          <p>Test your knowledge with quizzes created by your teachers.</p>
+          <a href="{% url 'learning:available_quizzes' %}" class="btn btn-primary btn-lg">Browse Quizzes</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-success text-white"><h5 class="mb-0">Play Games</h5></div>
+        <div class="card-body text-center">
+          <p>Practice with interactive math and grammar games.</p>
+          <div class="d-flex gap-2 justify-content-center">
+            <a href="{% url 'games:math_games' %}?difficulty=1&operation=addition" class="btn btn-outline-primary">Math Games</a>
+            <a href="{% url 'games:grammar_games' %}" class="btn btn-outline-success">Grammar Games</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header"><h5>Recent Quiz Attempts</h5></div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <thead><tr><th>Quiz</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for attempt in recent_attempts %}
+              <tr>
+                <td>{{ attempt.quiz.title }}</td>
+                <td>{{ attempt.percentage|floatformat:1 }}%</td>
+                <td>{% if attempt.is_passed %}<span class="badge bg-success">Passed</span>{% else %}<span class="badge bg-danger">Failed</span>{% endif %}</td>
+                <td>{{ attempt.completed_at|date:"M d, Y" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="4" class="text-center">No attempts yet.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+          {% if total_quizzes > 0 %}
+          <a href="{% url 'learning:my_quiz_history' %}" class="btn btn-sm btn-outline-primary">View All History</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card mb-4">
+        <div class="card-header"><h5>Recommended Games</h5></div>
+        <div class="card-body">
+          {% if recommended_games %}
+          <ul class="list-group">
+            {% for game in recommended_games %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              {{ game.title }}
+              <span class="badge bg-primary">Level {{ game.difficulty_level }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-muted">Play some games to get personalized recommendations!</p>
+          <div class="d-flex gap-2">
+            <a href="{% url 'games:math_games' %}" class="btn btn-outline-primary">Math Games</a>
+            <a href="{% url 'games:grammar_games' %}" class="btn btn-outline-success">Grammar Games</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if weak_areas %}
+  <div class="card">
+    <div class="card-header"><h5>Areas to Improve</h5></div>
+    <div class="card-body">
+      <ul class="list-group list-group-flush">
+        {% for area in weak_areas %}
+        <li class="list-group-item">{{ area.game_type|default:area }} — Difficulty {{ area.difficulty|default:"N/A" }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

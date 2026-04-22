@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}Analytics Dashboard{% endblock %}
+{% block content %}
+
+<style>
+.analytics-card {
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.analytics-card:hover {
+    transform: translateY(-5px);
+}
+.chart-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.bg-gradient-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-gradient-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+.bg-gradient-blue { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.bg-gradient-pink { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.bg-gradient-yellow { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Analytics Dashboard</h2>
+        <a href="{% url 'dashboard:supervisor' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card analytics-card text-white bg-gradient-purple">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <h2>{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card text-white bg-gradient-green">
+                <div class="card-body">
+                    <h5>Teachers</h5>
+                    <h2>{{ total_teachers }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card text-white bg-gradient-blue">
+                <div class="card-body">
+                    <h5>Students</h5>
+                    <h2>{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card text-white bg-gradient-pink">
+                <div class="card-body">
+                    <h5>Active Teachers</h5>
+                    <h2>{{ active_teachers }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ total_quizzes }}</h3>
+                    <p class="text-muted mb-0">Total Quizzes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ total_questions }}</h3>
+                    <p class="text-muted mb-0">Total Questions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ total_games }}</h3>
+                    <p class="text-muted mb-0">Total Games</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ total_exercises }}</h3>
+                    <p class="text-muted mb-0">Total Exercises</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity & Performance -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card chart-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">User Distribution</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if user_dist_chart %}
+                    <img src="data:image/png;base64,{{ user_dist_chart }}" class="img-fluid" alt="User Distribution">
+                    {% else %}
+                    <p class="text-muted">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card chart-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Content Distribution</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if content_chart %}
+                    <img src="data:image/png;base64,{{ content_chart }}" class="img-fluid" alt="Content Distribution">
+                    {% else %}
+                    <p class="text-muted">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ avg_score|floatformat:1 }}%</h3>
+                    <p class="text-muted mb-0">Average Quiz Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ pass_rate|floatformat:1 }}%</h3>
+                    <p class="text-muted mb-0">Pass Rate</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card analytics-card">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ total_reports }}</h3>
+                    <p class="text-muted mb-0">Total Reports</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Activity -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card chart-card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Top Teachers by Content Created</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if teacher_chart %}
+                    <img src="data:image/png;base64,{{ teacher_chart }}" class="img-fluid" alt="Teacher Activity">
+                    {% else %}
+                    <p class="text-muted">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card chart-card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Teacher Content Details</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Teacher</th>
+                                    <th>Quizzes</th>
+                                    <th>Games</th>
+                                    <th>Exercises</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for teacher in teacher_content %}
+                                <tr>
+                                    <td><strong>{{ teacher.name }}</strong></td>
+                                    <td>{{ teacher.quizzes }}</td>
+                                    <td>{{ teacher.games }}</td>
+                                    <td>{{ teacher.exercises }}</td>
+                                    <td><strong>{{ teacher.total }}</strong></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center py-4">No data available</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports by Type -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card chart-card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Reports by Type</h5>
+                </div>
+                <div class="card-body">
+                    {% if reports_by_type %}
+                    <div class="row">
+                        {% for report in reports_by_type %}
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h3 class="text-danger">{{ report.count }}</h3>
+                                <p class="text-muted">{{ report.report_type|title }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No reports available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

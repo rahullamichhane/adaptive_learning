@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">Adaptive Content for {{ student.username }}</h2>
+    
+    <div class="alert alert-info mb-4">
+        <strong>Based on Weak Areas:</strong> {{ weak_subjects|join:", " }}
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4>Recommended Quizzes</h4>
+            {% if recommended_quizzes %}
+                <div class="list-group">
+                {% for q in recommended_quizzes %}
+                    <a href="#" class="list-group-item list-group-item-action">{{ q.title }} - {{ q.subject }}</a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No quizzes available for weak areas.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4>Recommended Games</h4>
+            {% if recommended_games %}
+                <div class="list-group">
+                {% for g in recommended_games %}
+                    <a href="#" class="list-group-item list-group-item-action">{{ g.title }} - {{ g.game_type }}</a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No games available for weak areas.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <h4>Recommended Exercises</h4>
+            {% if recommended_exercises %}
+                <div class="list-group">
+                {% for e in recommended_exercises %}
+                    <a href="#" class="list-group-item list-group-item-action">{{ e.title }} - {{ e.exercise_type }}</a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No exercises available for weak areas.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
